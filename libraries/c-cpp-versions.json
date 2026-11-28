@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "1.4.0",
+  "latestVersion": "1.5.0",
   "releases": [
+    {
+      "version": "1.5.0",
+      "date": "2026-11-28",
+      "title": "C file copying, streams, paths, and error contracts",
+      "summary": "Expand beginner-friendly C99 file I/O reference with concise return-value tables, tiny examples, stdin/stdout '-' conventions, stream positions, relative paths, and reliable copy error handling. No Bash or shared UI changes.",
+      "commandCount": 151,
+      "topicCount": 35,
+      "snapshot": "libraries/history/c-cpp/1.5.0.json"
+    },
     {
       "version": "1.4.0",
       "date": "2026-11-25",

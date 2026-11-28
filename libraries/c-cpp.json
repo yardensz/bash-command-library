@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "1.4.0",
-  "updatedAt": "2026-11-25",
+  "version": "1.5.0",
+  "updatedAt": "2026-11-28",
   "commands": [
     {
       "id": "c-c-program-structure",
@@ -576,18 +576,30 @@
       "category": "Arrays & Strings",
       "type": "concept",
       "summary": "Write characters, escape sequences, and null-terminated text.",
-      "description": "'A' is a character constant (type int in C), whereas \"A\" is an array of two char elements including '\\0'. Common escapes include '\\n', '\\t', '\\\\', and '\\\"'.",
+      "description": "'A' is a character constant (type int in C), whereas \"A\" is an array of two char elements including '\\0'. Common escapes include '\\n', '\\t', '\\\\', and '\\\"'.\n\nA character literal uses single quotes ('A') and has type int in C, while a string literal uses double quotes (\"A\") and has type char[2] in C ('A' plus terminating '\\0'). In most expressions, a string-literal array is converted to a pointer to its first char, so fopen(\"a.txt\", \"r\") passes pointer values even though the source code contains quoted text. Do not confuse the pointer value (an address in RAM) with the path text (characters interpreted by the operating system).",
       "syntax": "'A'\n\"A\"\n\"line\\n\"",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    char letter = 'A';\n    const char *message = \"Hello\\n\";\n    printf(\"%c: %s\", letter, message);\n    return 0;\n}\n",
           "description": "Contrasts a character value with a string literal."
+        },
+        {
+          "command": "char name[] = \"a.txt\";  /* array of 6 chars, including \\0 */\nconst char *path = name;\n/* fopen(path, \"r\") and fopen(name, \"r\") pass equivalent path text. */",
+          "description": "Array-to-pointer conversion for pathname arguments."
+        },
+        {
+          "command": "char first = 'A';  /* one character */\nconst char *word = \"A\";  /* a string: A followed by \\0 */",
+          "description": "Single quotes for a character, double quotes for text."
         }
       ],
       "keywords": [
         "escaping",
         "null terminator",
-        "literals"
+        "literals",
+        "string literal vs char literal",
+        "array conversion",
+        "NULL terminator",
+        "path pointer"
       ],
       "note": "Modifying a string literal has undefined behavior in C."
     },
@@ -1788,12 +1800,16 @@
       "category": "Arrays & Strings",
       "type": "concept",
       "summary": "Most array expressions become pointers to their first elements.",
-      "description": "Except in contexts such as sizeof and unary &, an array expression usually converts to a pointer to its first element. Thus arr[i] equals *(arr + i), while &arr[0] and the converted arr yield the same address with compatible element-pointer type. &arr has a different type: a pointer to the entire array, not an int*. A function parameter spelled int a[] is adjusted to int *a and does not carry the array length.",
+      "description": "Except in contexts such as sizeof and unary &, an array expression usually converts to a pointer to its first element. Thus arr[i] equals *(arr + i), while &arr[0] and the converted arr yield the same address with compatible element-pointer type. &arr has a different type: a pointer to the entire array, not an int*. A function parameter spelled int a[] is adjusted to int *a and does not carry the array length.\n\nWhen an array such as char name[] = \"input.txt\" is used as a function argument, it normally converts to a pointer to its first element, so fopen(name, \"r\") is type-correct. This is a conversion in an expression, not a claim that the ARRAY itself has type char*. In contrast, FILE *fp is already a pointer variable referring to a C stream.",
       "syntax": "int arr[3] = {2, 4, 6};\nint first = *arr;           /* arr[0] */\nint second = *(arr + 1);   /* arr[1] */\nint (*whole)[3] = &arr;    /* pointer to entire array */",
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <stddef.h>\nvoid show(const int a[], size_t n) {\n    for (size_t i = 0; i < n; ++i) printf(\"%d \", a[i]);\n}\nint main(void) {\n    int a[] = {3, 4, 5};\n    show(a, sizeof a / sizeof a[0]);\n    return 0;\n}\n",
           "description": "Passes both a pointer and an explicit element count."
+        },
+        {
+          "command": "char file[] = \"input.txt\";\nFILE *fp = fopen(file, \"r\"); /* file converts to &file[0] */",
+          "description": "An array of chars becomes a char* argument in this function call."
         }
       ],
       "keywords": [
@@ -1802,7 +1818,9 @@
         "sizeof",
         "*(arr + i)",
         "&arr",
-        "&arr[0]"
+        "&arr[0]",
+        "fopen array",
+        "string name"
       ],
       "note": "Only use arr + i and dereference if the result points to an existing element; sizeof on an array parameter measures a pointer, not the caller's array."
     },
@@ -1877,17 +1895,29 @@
       "category": "Arrays & Strings",
       "type": "function",
       "summary": "Compare two null-terminated strings lexicographically.",
-      "description": "strcmp returns a negative, zero, or positive integer; do not assume the exact magnitude. It is case-sensitive and compares using unsigned char values.",
+      "description": "strcmp returns a negative, zero, or positive integer; do not assume the exact magnitude. It is case-sensitive and compares using unsigned char values.\n\nName: STRing CoMPare. Include <string.h>. Both arguments are pointers to null-terminated character sequences; passing \"-\" works because a string literal supplies a pointer to its first character in a function call. Compare the WHOLE argument with strcmp(argv[1], \"-\") == 0, not merely its first character with argv[1][0] == '-'. Return: <0 when the first text precedes the second, 0 when equal, >0 when it follows; the magnitude is not specified.",
       "syntax": "int strcmp(const char *a, const char *b);",
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    printf(\"%d\\n\", strcmp(\"cat\", \"car\") > 0);\n    return 0;\n}\n",
           "description": "Checks lexicographic ordering without relying on exact return magnitude."
+        },
+        {
+          "command": "#include <string.h>\nint equal = (strcmp(\"abc\", \"abc\") == 0); /* 1 */\nint before = (strcmp(\"abc\", \"abd\") < 0); /* 1 */",
+          "description": "Two tiny comparisons, testing only the sign (assumes these statements appear inside a function)."
+        },
+        {
+          "command": "/* With argc > 1: */\nif (strcmp(argv[1], \"-\") == 0) {\n    /* EXACTLY one dash: choose stdin */\n}",
+          "description": "A complete-string check for the conventional dash argument, instead of checking just argv[1][0]."
         }
       ],
       "keywords": [
         "string.h",
-        "comparison"
+        "comparison",
+        "sign not magnitude",
+        "dash argument",
+        "case-sensitive",
+        "STRing CoMPare"
       ],
       "options": [
         {
@@ -2435,7 +2465,7 @@
       "category": "Input & Output",
       "type": "concept",
       "summary": "Represent open files with the stdio.h stream abstraction.",
-      "description": "A FILE* is a stream handle used by C standard I/O functions; it is not the file path or the file contents. Hosted C programs already have stdin (input), stdout (normal output), and stderr (diagnostics). Redirection and pipes can connect these streams to files or other programs without changing C code. Reading from a stream advances its position; opening for reading does not modify the file. Close streams you open with fopen.",
+      "description": "A FILE* is a stream handle used by C standard I/O functions; it is not the file path or the file contents. Hosted C programs already have stdin (input), stdout (normal output), and stderr (diagnostics). Redirection and pipes can connect these streams to files or other programs without changing C code. Reading from a stream advances its position; opening for reading does not modify the file. Close streams you open with fopen.\n\nThink of two different kinds of addresses: char *path points to BYTES IN MEMORY spelling a pathname; FILE *fp identifies an OPEN STREAM managed by the C library. stdin and stdout are already FILE* streams, so FILE *input = stdin does not open a new file. Passing a FILE* to a function copies the stream handle value; operations through either pointer refer to the same underlying stream and its current position. Each successful fgetc advances the stream position, including across spaces, tabs and newlines.",
       "syntax": "FILE *file = fopen(\"data.txt\", \"r\");",
       "examples": [
         {
@@ -2445,6 +2475,14 @@
         {
           "command": "/* Two independent openings of the same file usually maintain independent stream positions. */\nFILE *left = fopen(\"foobar.txt\", \"r\");\nFILE *right = fopen(\"foobar.txt\", \"r\");\n/* Check both for NULL before reading and fclose both afterward. */",
           "description": "Tutorial 03 pp. 19–20: each separately opened stream starts at its own initial file position; distinct from dup() on POSIX."
+        },
+        {
+          "command": "char path[] = \"notes.txt\"; /* characters: n o t e s . t x t \\0 */\nFILE *fp = fopen(path, \"r\"); /* path != fp */",
+          "description": "Differentiate an in-memory path string from the open FILE* stream."
+        },
+        {
+          "command": "void copy_bytes(FILE *source, FILE *target);\n/* Either call is type-correct after opening the named streams: */\ncopy_bytes(stdin, output);\ncopy_bytes(input, stdout);",
+          "description": "Both standard streams and streams returned by fopen use the same FILE* type."
         }
       ],
       "keywords": [
@@ -2453,7 +2491,11 @@
         "stdout",
         "stderr",
         "redirection",
-        "pipes"
+        "pipes",
+        "file position",
+        "stream pointer",
+        "path vs FILE*",
+        "standard streams"
       ],
       "note": "FILE* is a type, not a function; a stream has no success/failure return value of its own."
     },
@@ -2463,12 +2505,24 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Open a path as a FILE* stream using a mode string.",
-      "description": "fopen(path, mode) opens a stream attached to a file. With \"r\" it reads an existing file without changing it; opening alone does not parse any data. \"w\" immediately creates or truncates a file; \"a\" creates or appends. A plus sign adds both reading and writing; b requests binary mode (important where text-mode translation occurs). If opening fails, fopen returns NULL; never use that pointer for I/O. Close successfully opened streams with fclose.",
+      "description": "fopen(path, mode) opens a stream attached to a file. With \"r\" it reads an existing file without changing it; opening alone does not parse any data. \"w\" immediately creates or truncates a file; \"a\" creates or appends. A plus sign adds both reading and writing; b requests binary mode (important where text-mode translation occurs). If opening fails, fopen returns NULL; never use that pointer for I/O. Close successfully opened streams with fclose.\n\nName: File Open. Header: <stdio.h>. Return: FILE* on success; NULL on failure. Its first parameter is a const char* pointing to a null-terminated PATH string; it is not itself a FILE*. A relative path such as \"input.txt\" is interpreted relative to the process current working directory (CWD), which need not be the executable/source directory. An absolute path identifies a location without reference to CWD. fopen(\"file.txt\", \"r\") and fopen(argv[1], \"r\") have the same parameter type when argv[1] holds a valid path. fopen does NOT interpret \"-\" as stdin: choosing that convention is up to the calling program.",
       "syntax": "FILE *fopen(const char *path, const char *mode);",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(int argc, char *argv[]) {\n    if (argc < 2) return 1;\n    FILE *input = fopen(argv[1], \"r\");\n    if (input == NULL) { perror(argv[1]); return 1; }\n    int score;\n    if (fscanf(input, \"%d\", &score) == 1) printf(\"%d\\n\", score);\n    fclose(input);\n    return 0;\n}\n",
           "description": "Open an argument path for reading; fopen returns a stream, then fscanf actually reads from it."
+        },
+        {
+          "command": "FILE *fp = fopen(\"input.txt\", \"r\");\nif (fp == NULL) { perror(\"fopen\"); return 1; }\n/* Read from fp; then fclose(fp). */",
+          "description": "Open a relative text path for reading (inside main with <stdio.h>)."
+        },
+        {
+          "command": "/* argv[1] is a path string when argc > 1. */\nFILE *fp = fopen(argv[1], \"r\");",
+          "description": "Pass a pointer to the first character of a path supplied on the command line."
+        },
+        {
+          "command": "FILE *out = fopen(\"result.txt\", \"w\");\n/* Existing result.txt content is truncated immediately if open succeeds. */",
+          "description": "\"w\" opens for writing and creates or truncates the destination."
         }
       ],
       "keywords": [
@@ -2481,7 +2535,13 @@
         "w+",
         "a+",
         "binary",
-        "NULL"
+        "NULL",
+        "File Open",
+        "relative path",
+        "absolute path",
+        "CWD",
+        "path string",
+        "char * vs FILE *"
       ],
       "options": [
         {
@@ -2529,17 +2589,30 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Flush and close a FILE* stream.",
-      "description": "fclose flushes buffered output (if any), closes the stream, and releases its resources. Afterward the FILE* is invalid. Do not fclose a stream that failed to open; a stream opened by fopen should be closed, including on early error paths. Check output-stream closure if write correctness matters.",
+      "description": "fclose flushes buffered output (if any), closes the stream, and releases its resources. Afterward the FILE* is invalid. Do not fclose a stream that failed to open; a stream opened by fopen should be closed, including on early error paths. Check output-stream closure if write correctness matters.\n\nName: File Close. Header: <stdio.h>. Syntax: int fclose(FILE *stream). Return: 0 on success and EOF on failure. fclose flushes buffered output before closing; this is why a late write failure may be noticed only at fclose. Never pass NULL or reuse a closed FILE*. For a straightforward CLI program, close streams the program opened via fopen; normally leave inherited stdin/stdout/stderr open. Pass a valid open stream, not a pathname.",
       "syntax": "int fclose(FILE *stream);",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    FILE *fp = tmpfile();\n    if (!fp) return 1;\n    fputs(\"data\", fp);\n    if (fclose(fp) == EOF) return 1;\n    return 0;\n}\n",
           "description": "Closes a temporary file and checks for failure."
+        },
+        {
+          "command": "FILE *fp = fopen(\"out.txt\", \"w\");\nif (fp == NULL) return 1;\nif (fclose(fp) == EOF) return 1;",
+          "description": "Check the result when closing a stream that was successfully opened."
+        },
+        {
+          "command": "if (input != NULL && input != stdin) {\n    if (fclose(input) == EOF) failed = 1;\n}",
+          "description": "Close an owned input stream but not borrowed stdin (assumes FILE *input and int failed)."
         }
       ],
       "keywords": [
         "flush",
-        "resource cleanup"
+        "resource cleanup",
+        "File Close",
+        "owned stream",
+        "borrowed stream",
+        "EOF on fclose",
+        "output buffering"
       ],
       "options": [
         {
@@ -2639,7 +2712,7 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Read or write binary blocks of data.",
-      "description": "fread reads up to nmemb elements of size bytes into ptr; fwrite writes up to nmemb elements of size bytes from ptr. The return value is the number of whole elements successfully transferred, not always a byte count and not a generic Boolean. On short fread, inspect feof(stream) versus ferror(stream); a short fwrite signals an error. Raw binary layouts may be incompatible across architectures or compiler settings.",
+      "description": "fread reads up to nmemb elements of size bytes into ptr; fwrite writes up to nmemb elements of size bytes from ptr. The return value is the number of whole elements successfully transferred, not always a byte count and not a generic Boolean. On short fread, inspect feof(stream) versus ferror(stream); a short fwrite signals an error. Raw binary layouts may be incompatible across architectures or compiler settings.\n\nFor larger or binary copies, fread/fwrite work on blocks rather than one character at a time. fread returns the NUMBER OF WHOLE ITEMS successfully read, and fwrite returns the NUMBER OF WHOLE ITEMS written; unlike fgetc and fputc, neither returns EOF. Always compare against the requested count and use ferror for read errors. This is an alternative to a simple fgetc/fputc loop, not a shell cp/cat command.",
       "syntax": "size_t fread(void *ptr, size_t size, size_t nmemb, FILE *stream);\nsize_t fwrite(const void *ptr, size_t size, size_t nmemb, FILE *stream);",
       "examples": [
         {
@@ -2649,11 +2722,18 @@
         {
           "command": "/* fp is an already-open writable binary FILE*. */\nint numbers[] = {10, 20, 30};\nsize_t written = fwrite(numbers, sizeof numbers[0], 3, fp);\nif (written != 3) { /* handle output error */ }",
           "description": "Tutorial 03 pp. 15–16: size means bytes per element, nmemb means element count."
+        },
+        {
+          "command": "unsigned char buf[256];\nsize_t n = fread(buf, 1, sizeof buf, input);\nif (fwrite(buf, 1, n, output) != n) {\n    /* write error */\n}",
+          "description": "Copy one block of bytes; a full copying loop must repeat and check fread status."
         }
       ],
       "keywords": [
         "binary I/O",
-        "short read"
+        "short read",
+        "block copy",
+        "binary copy",
+        "item count return"
       ],
       "note": "<stdio.h>; both return complete-element counts. Never assume returned size equals nmemb without checking.",
       "options": [
@@ -2731,17 +2811,35 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Report error details after a failing library call.",
-      "description": "After a function reports failure, perror prints a prefix and an error description to stderr based on the current errno. errno is an error-code macro, not a function return value; a nonzero errno alone does not prove the latest operation failed. Not every library failure reports a useful errno; consult the function contract.",
+      "description": "After a function reports failure, perror prints a prefix and an error description to stderr based on the current errno. errno is an error-code macro, not a function return value; a nonzero errno alone does not prove the latest operation failed. Not every library failure reports a useful errno; consult the function contract.\n\nTwo different interfaces: errno is an int-like macro from <errno.h> that stores a diagnostic error number; perror(const char *prefix) is a void-returning function from <stdio.h> that prints a prefix and an explanation for CURRENT errno to stderr. errno is not a function; do not use errno != 0 to infer whether a call succeeded, because errno may retain an older error. First test the failed function (e.g., fopen == NULL), then inspect errno immediately. Common POSIX codes include ENOENT (no such path) and EACCES (permission denied); numeric values vary. When an assignment requires an exact error message, use fprintf(stderr, ...) rather than perror, because perror adds OS-dependent text.",
       "syntax": "perror(\"open failed\");",
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <errno.h>\nint main(void) {\n    FILE *fp = fopen(\"missing-file-for-example.txt\", \"r\");\n    if (!fp) perror(\"open failed\");\n    else fclose(fp);\n    return 0;\n}\n",
           "description": "Reports the reason for an unsuccessful fopen."
+        },
+        {
+          "command": "FILE *fp = fopen(\"missing.txt\", \"r\");\nif (fp == NULL) {\n    perror(\"fopen\"); /* e.g. fopen: No such file or directory */\n}",
+          "description": "Use perror after a failed open when a human-readable OS explanation is desired."
+        },
+        {
+          "command": "if (fp == NULL) {\n    fprintf(stderr, \"Error occurred\\n\");\n    return 1;\n}",
+          "description": "Use exact output when automatic tests require an exact diagnostic string."
+        },
+        {
+          "command": "#include <errno.h>\n/* Right after a documented failure: */\nif (errno == ENOENT) { /* path not found (POSIX) */ }",
+          "description": "Test an errno symbolic constant instead of hard-coded numeric values."
         }
       ],
       "keywords": [
         "error checking",
-        "stderr"
+        "stderr",
+        "Error Number",
+        "Print Error",
+        "ENOENT",
+        "EACCES",
+        "exact stderr output",
+        "void perror"
       ],
       "note": "Return value: perror is void; errno is an error-code value. Check fopen's NULL result before calling perror."
     },
@@ -3410,17 +3508,30 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Read and write individual characters from/to a FILE stream.",
-      "description": "fgetc reads a character/byte from an input stream as an unsigned char converted to int, or EOF when end-of-file or a read error occurs. fputc writes a character converted to unsigned char to an output stream and returns that character converted to int, or EOF on write error. Use int for fgetc result so EOF is distinguishable.",
+      "description": "fgetc reads a character/byte from an input stream as an unsigned char converted to int, or EOF when end-of-file or a read error occurs. fputc writes a character converted to unsigned char to an output stream and returns that character converted to int, or EOF on write error. Use int for fgetc result so EOF is distinguishable.\n\nNames: File Get Character / File Put Character. Both are in <stdio.h>. The \"c\" identifies a character operation, not the return type. fgetc returns the next unsigned-char value converted to int, or EOF for end-of-file OR an error; int is needed to represent every byte value plus EOF. fputc takes an int, writes its value converted to unsigned char, and returns the written character value (as int), or EOF if writing fails. Both advance their respective stream positions when successful. fgetc includes tabs, blanks, and newline characters; it does not restart at the first byte on each iteration.",
       "syntax": "int fgetc(FILE *stream);\nint fputc(int c, FILE *stream);",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    FILE *fp = tmpfile();\n    if (!fp) return 1;\n    fputc('A', fp);\n    rewind(fp);\n    int c = fgetc(fp);\n    fclose(fp);\n    printf(\"%c\\n\", c);\n    return 0;\n}\n",
           "description": "Writes and reads one character from a temporary stream."
+        },
+        {
+          "command": "int ch;\nwhile ((ch = fgetc(input)) != EOF) {\n    if (fputc(ch, output) == EOF) {\n        /* write error; handle cleanup */\n        break;\n    }\n}\nif (ferror(input)) { /* read error */ }",
+          "description": "Small file-copy loop; int preserves the EOF sentinel, with separate read and write error checks."
+        },
+        {
+          "command": "int ch = fgetc(input);  /* next byte; advances read position */\nif (ch != EOF) fputc(ch, output);",
+          "description": "Reading and writing one character; the next fgetc reads the NEXT byte."
         }
       ],
       "keywords": [
         "stdio.h",
-        "EOF"
+        "EOF",
+        "File Get Character",
+        "File Put Character",
+        "character vs int",
+        "file cursor",
+        "read next byte"
       ],
       "note": "fgetc: int character or EOF; fputc: written character or EOF. On fgetc EOF distinguish end from failure via feof/ferror.",
       "options": [
@@ -3440,17 +3551,30 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Inspect and reset stream error and end-of-file indicators.",
-      "description": "feof reports whether the stream's end-of-file indicator was set by an earlier read; ferror reports the error indicator. Both return nonzero if set and zero otherwise. clearerr resets both indicators and returns no value; they cannot predict the next read's outcome.",
+      "description": "feof reports whether the stream's end-of-file indicator was set by an earlier read; ferror reports the error indicator. Both return nonzero if set and zero otherwise. clearerr resets both indicators and returns no value; they cannot predict the next read's outcome.\n\nHeader: <stdio.h>. Prototypes: int feof(FILE *stream); int ferror(FILE *stream); void clearerr(FILE *stream). feof and ferror return 0 when the respective indicator is NOT set and a nonzero integer when it IS set; they are not error codes and do not themselves read data. fgetc returns EOF for both an end-of-file and a read error. After a loop stops on EOF, use ferror(input) to detect a real read failure; feof(input) signals that a read already found the end of the stream. Never use !feof(input) as the loop condition, because EOF is only reported after a read tries to go beyond the available data.",
       "syntax": "feof(fp); ferror(fp); clearerr(fp);",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    FILE *fp = tmpfile();\n    if (!fp) return 1;\n    int ch = fgetc(fp);\n    if (ch == EOF && feof(fp)) puts(\"end of file\");\n    if (ferror(fp)) puts(\"read error\");\n    fclose(fp);\n    return 0;\n}\n",
           "description": "Distinguishes stream EOF from an I/O error."
+        },
+        {
+          "command": "int c;\nwhile ((c = fgetc(input)) != EOF) {\n    /* process c */\n}\nif (ferror(input)) {\n    /* I/O error: NOT a normal EOF */\n} else if (feof(input)) {\n    /* reached end normally */\n}",
+          "description": "Distinguish the two reasons for fgetc returning EOF."
+        },
+        {
+          "command": "clearerr(input); /* resets EOF and error indicators */",
+          "description": "Clear both stored stream indicators; this does not repair the underlying I/O problem."
         }
       ],
       "keywords": [
         "EOF",
-        "stream state"
+        "stream state",
+        "read failure",
+        "EOF vs error",
+        "ferror return",
+        "feof return",
+        "clearerr void"
       ],
       "note": "Return values: feof/ferror return nonzero when their respective indicator is set, otherwise 0; clearerr returns void. Do not loop on !feof: test each read instead."
     },
@@ -3638,12 +3762,20 @@
       "category": "Fundamentals",
       "type": "concept",
       "summary": "Receive command-line arguments in a hosted program.",
-      "description": "int main(int argc, char *argv[]) receives a count and an array of argument strings. On usual command-line launches argv[0] is the program name, argv[1] the first argument, and argc includes the program name. Check argc before accessing argv[1]; absent arguments do not imply an empty argv[1]. argv[argc] is NULL. Filenames and relative or absolute paths are ordinary strings, not file handles.",
+      "description": "int main(int argc, char *argv[]) receives a count and an array of argument strings. On usual command-line launches argv[0] is the program name, argv[1] the first argument, and argc includes the program name. Check argc before accessing argv[1]; absent arguments do not imply an empty argv[1]. argv[argc] is NULL. Filenames and relative or absolute paths are ordinary strings, not file handles.\n\nargv[1] is a char* pointing to the first character of the FIRST user-supplied argument (argv[0] is the program invocation name). In a parameter declaration char *argv[] is adjusted to char **argv. A valid argv[1] can be passed to fopen because both are pointers to null-terminated text; FILE* is the RETURN type from fopen, not the type of argv[1]. For a program accepting exactly two arguments, those are argv[1] and argv[2] (argc == 3). A dash is just a string until your program interprets it.",
       "syntax": "int main(int argc, char *argv[])",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(int argc, char *argv[]) {\n    if (argc > 1) printf(\"Path: %s\\n\", argv[1]);\n    else puts(\"No path argument; use stdin\");\n    return 0;\n}\n",
           "description": "Run as ./program data/grades.txt or ./program; check argc before argv[1]."
+        },
+        {
+          "command": "/* ./program data/A.txt data/B.txt */\n/* argv[1] == \"data/A.txt\"; argv[2] == \"data/B.txt\" */\nFILE *source = fopen(argv[1], \"r\");",
+          "description": "Command-line paths are strings, not open streams."
+        },
+        {
+          "command": "if (strcmp(argv[1], \"-\") == 0) input = stdin;",
+          "description": "Pass a string pointer to strcmp to detect the special dash argument."
         }
       ],
       "keywords": [
@@ -3652,7 +3784,12 @@
         "argc",
         "path",
         "filename",
-        "command-line argument"
+        "command-line argument",
+        "char** argv",
+        "argv[1] is char*",
+        "two arguments",
+        "dash literal",
+        "paths"
       ],
       "note": "The result returned by main is a program exit status, not a function input conversion count: return 0 indicates success; return EXIT_FAILURE (from stdlib.h) indicates failure portably."
     },
@@ -3662,12 +3799,24 @@
       "category": "Input & Output",
       "type": "concept",
       "summary": "Use the three pre-opened standard C streams.",
-      "description": "Hosted C programs start with stdin for input, stdout for ordinary output, and stderr for diagnostics. scanf and getchar read stdin; printf and putchar write stdout; fprintf(stderr, ...) writes diagnostics. In a shell, redirection and pipelines connect these streams to a terminal, file, or another program. C's stream names designate FILE* handles, not paths or text stored in strings.",
+      "description": "Hosted C programs start with stdin for input, stdout for ordinary output, and stderr for diagnostics. scanf and getchar read stdin; printf and putchar write stdout; fprintf(stderr, ...) writes diagnostics. In a shell, redirection and pipelines connect these streams to a terminal, file, or another program. C's stream names designate FILE* handles, not paths or text stored in strings.\n\nstdin, stdout and stderr are predefined FILE* streams in <stdio.h>: source input, normal output, and diagnostics. A command-line argument \"-\" is a COMMON PROGRAM CONVENTION, not built-in fopen behavior. Your C program must explicitly assign input = stdin and/or output = stdout when it sees a dash. The four valid cases for a two-argument copying program are file->file, stdin->file, file->stdout, and stdin->stdout. Do not normally close borrowed standard streams; stdout may need fflush to detect buffered write failures.",
       "syntax": "fscanf(stdin, \"%d\", &n);\nfprintf(stdout, \"%d\\n\", n);\nfprintf(stderr, \"Invalid input\\n\");",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    int n;\n    if (fscanf(stdin, \"%d\", &n) != 1) {\n        fprintf(stderr, \"Expected a number\\n\");\n        return 1;\n    }\n    fprintf(stdout, \"Number: %d\\n\", n);\n    return 0;\n}\n",
           "description": "Run with a terminal, ./program < data.txt, or printf '42\\n' | ./program; C always reads from stdin."
+        },
+        {
+          "command": "FILE *input = stdin;\nFILE *output = stdout;\n/* Both streams are already open. */",
+          "description": "Use predefined streams directly; no fopen(\"-\", ...) call."
+        },
+        {
+          "command": "/* argv[2] is the chosen destination argument. */\nif (strcmp(argv[2], \"-\") == 0) output = stdout;\nelse output = fopen(argv[2], \"w\");",
+          "description": "Select stdout or an actual file path, using <string.h> for strcmp."
+        },
+        {
+          "command": "fprintf(stderr, \"Error occurred\\n\");",
+          "description": "Send diagnostics to stderr without mixing them into copied stdout data."
         }
       ],
       "keywords": [
@@ -3677,7 +3826,11 @@
         "stderr",
         "redirection",
         "pipe",
-        "2>"
+        "2>",
+        "dash convention",
+        "stdin stdout pairs",
+        "borrowed streams",
+        "error output"
       ],
       "note": "A stream does not itself return 0 or 1. Individual I/O calls have distinct return contracts, and main's exit status is separate from stderr output."
     },
@@ -3687,7 +3840,7 @@
       "category": "Input & Output",
       "type": "function",
       "summary": "Flush buffered output without closing the stream.",
-      "description": "fflush(stream) requests that buffered unwritten output be passed to the underlying host environment; fflush(NULL) performs this for all open output streams. It does not close a stream. Calling fflush on an input-only stream is not a portable ISO C99 way to discard unread input.",
+      "description": "fflush(stream) requests that buffered unwritten output be passed to the underlying host environment; fflush(NULL) performs this for all open output streams. It does not close a stream. Calling fflush on an input-only stream is not a portable ISO C99 way to discard unread input.\n\nName: File Flush. Header: <stdio.h>. Return: 0 on success, EOF on failure. It sends pending buffered output to the host environment without closing the stream, but does NOT guarantee physical-disk persistence (fsync is a separate, non-ISO-C concept). If your program opens output with fopen, its fclose already flushes before closing. If output is borrowed stdout, do not fclose(stdout); use fflush(stdout) to check for a late buffered-output error before returning success. fflush is not necessary after EVERY fputc.",
       "syntax": "int fflush(FILE *stream);",
       "options": [
         {
@@ -3699,13 +3852,27 @@
         {
           "command": "if (fflush(stdout) == EOF) {\n    perror(\"fflush\");\n}",
           "description": "Check an explicit output flush (Tutorial 03 p. 13; Workshop Live session p. 7)."
+        },
+        {
+          "command": "fputc('A', stdout);\nif (fflush(stdout) == EOF) {\n    /* delayed output error */\n}",
+          "description": "Send buffered stdout data before program exit without closing stdout."
+        },
+        {
+          "command": "if (output == stdout) {\n    if (fflush(output) == EOF) failed = 1;\n} else if (fclose(output) == EOF) {\n    failed = 1;\n}",
+          "description": "Use flush for borrowed stdout and close for an owned output file (assumes valid FILE *output, int failed)."
         }
       ],
       "keywords": [
         "stdio.h",
         "flush",
         "buffered output",
-        "stdout"
+        "stdout",
+        "File Flush",
+        "stdout flush",
+        "buffered data",
+        "0 or EOF",
+        "not fclose",
+        "fsync difference"
       ],
       "note": "Return value: 0 on success, EOF on error. Errors can also surface later at fclose."
     },
@@ -4297,12 +4464,21 @@
           "title": "Encoding",
           "body": "strlen counts bytes, not necessarily Unicode characters.",
           "items": []
+        },
+        {
+          "title": "Why APIs accept char* instead of a string type",
+          "body": "C99 has no built-in string object type. Paths such as \"input.txt\" and command-line arguments argv[1] are NUL-terminated byte sequences; an API such as fopen accepts const char* to their first character. strcmp compares text contents, not pointer addresses. const char* parameter is read-only from the function's perspective.",
+          "items": []
         }
       ],
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char name[20] = \"Ada\";\n    printf(\"%zu %s\\n\", strlen(name), name);\n    return 0;\n}\n",
           "description": "Demonstrates string length and a terminated char array."
+        },
+        {
+          "command": "char name[] = \"input.txt\";\nconst char *p = name;\n/* fopen(p, \"r\");  // both p and name point to the first char */",
+          "description": "Why a string literal, a character array, and argv[1] can supply path text."
         }
       ],
       "keywords": [
@@ -4310,7 +4486,10 @@
         "string.h",
         "strcpy",
         "strlen",
-        "fgets"
+        "fgets",
+        "char* path",
+        "string arguments",
+        "fopen path"
       ]
     },
     {
@@ -4435,19 +4614,47 @@
           "title": "Cleanup",
           "body": "fclose even on error paths. Check fclose when it matters whether buffered output was fully committed.",
           "items": []
+        },
+        {
+          "title": "Function outcomes at a glance",
+          "body": "fopen: FILE* or NULL. fclose: 0 or EOF. fgetc: int byte value or EOF. fputc: written character or EOF. feof/ferror: nonzero if the corresponding indicator is set, otherwise 0. fflush: 0 or EOF. perror: void. errno: an int-like macro, not a function.",
+          "items": []
+        },
+        {
+          "title": "Failures can occur after opening",
+          "body": "A successful fopen does not guarantee every later read/write will work. After an fgetc loop reaches EOF, test ferror(input). Inside the loop check fputc output. When writing a file, check fclose(output) for delayed buffered failures; for stdout check fflush(stdout) without closing the inherited stream.",
+          "items": []
+        },
+        {
+          "title": "Resource ownership",
+          "body": "Close FILE* streams returned by your successful fopen calls. Do not pass NULL to fclose. Normally do not close stdin or stdout. When errors occur mid-copy, record the failure, perform appropriate cleanup, then return a failure exit status. A short helper can compare the stream with stdin/stdout, but explicit ownership tracking is another option.",
+          "items": []
+        },
+        {
+          "title": "Exact diagnostic output",
+          "body": "Use fprintf(stderr, \"Error occurred\\n\") if an assignment or interface requires that exact message. perror prints a variable system description and therefore is unsuitable as a replacement for exact-output requirements.",
+          "items": []
         }
       ],
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen(\"notes.txt\", \"w\");\n    if (!fp) { perror(\"notes.txt\"); return 1; }\n    if (fputs(\"saved\\n\", fp) == EOF) { fclose(fp); return 1; }\n    if (fclose(fp) == EOF) return 1;\n    return 0;\n}\n",
           "description": "Creates a text file with basic failure checks."
+        },
+        {
+          "command": "int failed = 0;\nint ch;\nwhile ((ch = fgetc(input)) != EOF) {\n    if (fputc(ch, output) == EOF) { failed = 1; break; }\n}\nif (ferror(input)) failed = 1;",
+          "description": "Minimal copy-loop error-state pattern; after this, close/flush the streams and report failure if needed."
         }
       ],
       "keywords": [
         "fopen",
         "fclose",
         "stderr",
-        "FILE"
+        "FILE",
+        "copy file",
+        "close on error",
+        "delayed write error",
+        "exact message"
       ]
     },
     {
@@ -5007,12 +5214,35 @@
           "title": "Shell invocation",
           "body": "./program data/grades.txt passes a path in argv[1]. ./program < data/grades.txt puts file CONTENTS into stdin; ./program without redirection usually reads terminal input.",
           "items": []
+        },
+        {
+          "title": "A dash in either position",
+          "body": "For an application with two arguments, interpret argv[1]==\"-\" as stdin and argv[2]==\"-\" as stdout. Neither \"-\" has special meaning to fopen: the program must choose the standard stream. Treat the input and output conditions independently. Valid combinations: file->file, stdin->file, file->stdout, stdin->stdout.",
+          "items": []
+        },
+        {
+          "title": "The current working directory matters",
+          "body": "A relative path such as test/A.txt is resolved against the process current working directory when the program runs, not automatically against the source or executable directory. The same program invoked from different terminal directories can open different files. An absolute path does not depend on the CWD.",
+          "items": []
+        },
+        {
+          "title": "Close only owned streams",
+          "body": "Use a single FILE* input and output for copying; input=stdin or fopen(...), output=stdout or fopen(...). Close those returned by fopen, leave inherited stdin/stdout open. A successful fflush(stdout) does not close stdout.",
+          "items": []
         }
       ],
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(int argc, char *argv[]) {\n    FILE *input = stdin;\n    if (argc > 1) {\n        input = fopen(argv[1], \"r\");\n        if (!input) { perror(argv[1]); return 1; }\n    }\n    int grade;\n    while (fscanf(input, \"%d\", &grade) == 1)\n        printf(\"%d\\n\", grade);\n    if (input != stdin) fclose(input);\n    return 0;\n}\n",
           "description": "Illustrates the source-selection pattern for already-valid whitespace-separated integers; use line-based parsing to validate one value per line."
+        },
+        {
+          "command": "FILE *input = stdin, *output = stdout;\nif (strcmp(argv[1], \"-\") != 0) input = fopen(argv[1], \"r\");\nif (strcmp(argv[2], \"-\") != 0) output = fopen(argv[2], \"w\");\n/* Validate any attempted fopen before copying. */",
+          "description": "Compact example of independent input/output source selection (requires stdio.h/string.h and two arguments)."
+        },
+        {
+          "command": "./my_copy data/A.txt -\n./my_copy - data/B.txt\n./my_copy - -",
+          "description": "Three command-line forms using the dash convention; an implementation must define its behavior."
         }
       ],
       "keywords": [
@@ -5022,7 +5252,10 @@
         "FILE*",
         "fopen",
         "relative path",
-        "input redirection"
+        "input redirection",
+        "stdout destination",
+        "dash output",
+        "four input/output combinations"
       ]
     },
     {
@@ -5483,6 +5716,111 @@
         "stdin",
         "stdout",
         "stderr"
+      ]
+    },
+    {
+      "id": "c-guide-relative-vs-absolute-paths",
+      "type": "guide",
+      "name": "Relative and absolute file paths in C",
+      "category": "Input & Output",
+      "summary": "Learn how fopen interprets path text relative to the process working directory.",
+      "description": "A path is a sequence of characters, not a memory address or FILE*. A relative path is resolved using the current working directory at runtime; an absolute path refers to a location without using that directory. These principles apply to ordinary file paths on Linux and other hosts, though absolute-path syntax varies by operating system.",
+      "sections": [
+        {
+          "title": "Path text and FILE* are different",
+          "body": "char *path (or const char *path) tells fopen WHERE a filename string lives in memory. The characters form a filesystem path. fopen returns FILE* on success, an independent kind of pointer representing an open stream.",
+          "items": []
+        },
+        {
+          "title": "Which directory does fopen use?",
+          "body": "If the shell is in /home/student/HW2 and runs ./program, fopen(\"input.txt\", \"r\") looks under /home/student/HW2. If the shell is in /home/student and runs ./HW2/program, that same relative path now refers to /home/student/input.txt.",
+          "items": []
+        },
+        {
+          "title": "Absolute paths and portability",
+          "body": "On POSIX systems, \"/home/student/HW2/input.txt\" is absolute. Windows commonly uses paths such as \"C:\\\\Users\\\\Student\\\\input.txt\" (escaped in C literals). C itself does not choose an OS-specific path syntax; it passes the path string to the host environment.",
+          "items": []
+        },
+        {
+          "title": "Command-line input paths",
+          "body": "argv[1] is a char* string. fopen(argv[1], \"r\") accepts relative or absolute paths; no custom absolute/relative detection is normally needed. The literal dash is special only if your program explicitly implements that convention.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "/* If the process CWD is /home/student/HW2: */\nFILE *a = fopen(\"data/input.txt\", \"r\");\n/* Path resolved as /home/student/HW2/data/input.txt */",
+          "description": "Relative path from the current working directory."
+        },
+        {
+          "command": "FILE *b = fopen(\"/home/student/HW2/data/input.txt\", \"r\");\n/* An absolute POSIX path. */",
+          "description": "Absolute path: independent of the calling shell directory."
+        },
+        {
+          "command": "/* ./program input.txt */\nFILE *input = fopen(argv[1], \"r\");",
+          "description": "argv[1] supplies an ordinary path string after checking argc."
+        }
+      ],
+      "keywords": [
+        "CWD",
+        "relative pathname",
+        "absolute pathname",
+        "fopen path",
+        "file vs pointer",
+        "argv filename"
+      ]
+    },
+    {
+      "id": "c-guide-copy-files-stdio",
+      "type": "guide",
+      "name": "Copy files with C standard I/O",
+      "category": "Input & Output",
+      "summary": "Copy stream bytes with fgetc/fputc, supporting file paths, stdin and stdout, with error checks.",
+      "description": "This guide combines small C99 primitives into a complete small program. File copying is a read/write loop rather than a builtin ISO C copy() function. cp and cat are external commands, not C standard-library functions. This sample copies bytes using binary modes (rb/wb) for paths and never closes stdin or stdout. If the destination is the same file as the source, opening it with wb can destroy the original content; validate paths/identity in production tools.",
+      "sections": [
+        {
+          "title": "Select sources independently",
+          "body": "First arg: \"-\" means stdin, otherwise fopen(path,\"rb\"). Second arg: \"-\" means stdout, otherwise fopen(path,\"wb\"). The program, not fopen, gives \"-\" this meaning. Always check attempted opens.",
+          "items": []
+        },
+        {
+          "title": "Move to the next character",
+          "body": "Repeated fgetc(input) reads and advances the stream position automatically. Each byte can be passed to fputc(output); no indexing variable or seek is needed. Even tabs, spaces and newlines are copied.",
+          "items": []
+        },
+        {
+          "title": "Check all error routes",
+          "body": "fgetc EOF can mean normal end or read failure; check ferror(input) after the loop. Check each fputc for EOF. Close opened files and inspect fclose, including for deferred write failure. Flush borrowed stdout to detect buffered write failure without closing it. After cleanup, send one chosen error message to stderr and return a failure status.",
+          "items": []
+        },
+        {
+          "title": "Binary and text streams",
+          "body": "On platforms with text-mode translation, rb/wb are appropriate for byte-exact copies. Text files can instead use r/w when that translation is intended. Stream-copying logic is the same; the bytes transferred may differ.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "#include <stdio.h>\n#include <string.h>\n\nint main(int argc, char *argv[]) {\n    FILE *in = stdin, *out = stdout;\n    int c, failed = 0;\n    if (argc != 3) return 1;\n    if (strcmp(argv[1], \"-\") != 0) {\n        in = fopen(argv[1], \"rb\");\n        if (!in) { fprintf(stderr, \"Error occurred\\n\"); return 1; }\n    }\n    if (strcmp(argv[2], \"-\") != 0) {\n        out = fopen(argv[2], \"wb\");\n        if (!out) {\n            if (in != stdin) fclose(in);\n            fprintf(stderr, \"Error occurred\\n\");\n            return 1;\n        }\n    }\n    while ((c = fgetc(in)) != EOF) {\n        if (fputc(c, out) == EOF) { failed = 1; break; }\n    }\n    if (ferror(in)) failed = 1;\n    if (in != stdin && fclose(in) == EOF) failed = 1;\n    if (out == stdout) {\n        if (fflush(out) == EOF) failed = 1;\n    } else if (fclose(out) == EOF) {\n        failed = 1;\n    }\n    if (failed) { fprintf(stderr, \"Error occurred\\n\"); return 1; }\n    return 0;\n}",
+          "description": "Full standalone C99 illustrative copy program, including stream ownership, EOF checks, and stdout flushing."
+        },
+        {
+          "command": "/* Key operation inside the copy loop: */\nwhile ((c = fgetc(in)) != EOF) {\n    if (fputc(c, out) == EOF) break;\n}",
+          "description": "Short copy core; full error checking is in the standalone example."
+        },
+        {
+          "command": "./my_copy A.txt B.txt\n./my_copy A.txt -\n./my_copy - B.txt\n./my_copy - -",
+          "description": "Four valid argument configurations; the dash is explicitly interpreted by the program."
+        }
+      ],
+      "keywords": [
+        "my_copy",
+        "fgetc fputc",
+        "stdin stdout",
+        "copy bytes",
+        "EOF vs error",
+        "fflush stdout",
+        "fclose check"
       ]
     }
   ]
