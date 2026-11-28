@@ -1,4 +1,4 @@
-# Programming Reference Library
+# Reference Library
 
 A fast, publicly accessible reference covering Bash and an expandable C / C++ library. Browse 117 practical Bash commands and 18 searchable Bash syntax guides in English; an independent C / C++ section is available and starts empty. The site is hosted on GitHub Pages and keeps a local cache for offline use.
 
