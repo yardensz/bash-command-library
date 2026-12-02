@@ -4,23 +4,24 @@ This repository powers the public website at https://yardensz.github.io/bash-com
 
 ## Purpose
 
-One shared, English-only, searchable, offline-friendly reference website with independent knowledge libraries for Bash, C / C++, and GNU Make. The UI is shared; each library owns its content, release history and cached data.
+One shared, English-only, searchable, offline-friendly reference website with independent knowledge libraries for Bash, C, C++, and GNU Make. The UI is shared; each library owns its content, release history and cached data.
 
 ## Libraries and files
 
 | Library | Active content | Release metadata | Version snapshots |
 | --- | --- | --- | --- |
 | Bash | `commands.json` | `versions.json` | `history/<version>.json` |
-| C / C++ | `libraries/c-cpp.json` | `libraries/c-cpp-versions.json` | `libraries/history/c-cpp/<version>.json` |
+| C (legacy ID `c-cpp`) | `libraries/c-cpp.json` | `libraries/c-cpp-versions.json` | `libraries/history/c-cpp/<version>.json` |
+| C++ | `libraries/cpp.json` | `libraries/cpp-versions.json` | `libraries/history/cpp/<version>.json` |
 | GNU Make | `libraries/make.json` | `libraries/make-versions.json` | `libraries/history/make/<version>.json` |
 
 `libraries.json` is the catalog defining available libraries, labels, search hints, categories and data file paths. `index.html`, `app.js` and `styles.css` provide the shared interface. `sw.js` provides static/offline caching.
 
 **Never replace or delete the Bash data when editing C / C++ or GNU Make.** Do not modify the shared UI unless specifically requested. Read the current files directly from GitHub before edits; do not rely on information from another chat as the current source of truth.
 
-## Current C / C++ status
+## Current C status
 
-The C / C++ library is populated with C99-oriented material, now version `1.4.0` with 151 reference entries and 33 guides. Preserve C and C++ language-standard distinctions when adding future material.
+The existing `c-cpp` library is now labeled C and contains C99-oriented material, version `1.6.0` with 154 entries and 37 guides. Preserve C and C++ language-standard distinctions when adding future material.
 
 The library is selected through the dropdown in the website header. Direct link:
 https://yardensz.github.io/bash-command-library/?library=c-cpp
@@ -100,7 +101,7 @@ Choose a category from `libraries.json`. If a needed category is absent, update 
 8. Commit with an informative English message. Do not rewrite old snapshots.
 9. The website's **Check for updates** action fetches the newest files; GitHub Pages deployment/caching can delay when users see changes.
 
-The libraries have **independent version numbers**. A C / C++ content release does not require changing Bash's `commands.json`, `versions.json`, or Bash snapshot files.
+The libraries have **independent version numbers**. A C content release does not require changing Bash's `commands.json`, `versions.json`, or Bash snapshot files.
 
 ## Instructions for a separate ChatGPT conversation
 
@@ -119,3 +120,15 @@ The independent GNU Make library is selected using `?library=make`. Its initial 
 - Shared UI files and Bash data are not part of a Make content update; modifying them requires a separate explicit request.
 - The existing `sw.js` pre-cache list was not changed for this new library. Content can be cached when visited online, but a first offline visit may not have the new Make files.
 - Treat examples as syntax illustrations. Do not execute or compile them in content reviews without explicit approval.
+
+
++## Separate C and C++ libraries (2026-12-02 proposal)
++
++The catalog entry `c-cpp` is now labeled **C**, retaining the existing `?library=c-cpp` link and historical releases. Its C99-oriented file is still `libraries/c-cpp.json`. The new `cpp` catalog entry uses `libraries/cpp.json`, `libraries/cpp-versions.json` and immutable `libraries/history/cpp/<version>.json`. Visit `?library=cpp` for the new C++ view.
++
++The single source for C++-only reference entries and guides is `libraries/cpp-extra.json`. The script `tools/sync_cpp_library.py` merges **all** C entries and guides into the C++ data and appends the C++-only records; each inherited record visibly identifies its C semantics. C and C++ are separate languages: inclusion here does not promise a C99 example compiles as C++11. Edit `cpp-extra.json` for C++-only changes, not the generated `cpp.json`.
++
++On GitHub `main`, `.github/workflows/sync-cpp-reference.yml` runs this static JSON transform after changes to the C source, C++ extras, catalog, or synchronizer. When the output differs, it adds a new C++ patch release and full immutable snapshot in a bot commit. A failed workflow or disabled Actions means the mirror can remain temporarily stale; inspect the workflow status. The shared UI is unchanged. The generated commit may need the site's normal Pages publication cycle before it is visible.
++
++GNU Make's independent data and releases remain in `libraries/make.json` and `libraries/make-versions.json`; shared-library build tooling can be documented there without changing Bash. The earlier guide sections describe the legacy combined-library state and version numbers before this split; the live catalog and release files are authoritative.
++

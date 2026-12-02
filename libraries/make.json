@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0",
-  "updatedAt": "2026-11-25",
+  "version": "0.2.0",
+  "updatedAt": "2026-12-02",
   "commands": [
     {
       "id": "make-command",
@@ -768,7 +768,7 @@
       "category": "Libraries & Linking",
       "type": "concept",
       "summary": "Build a Linux shared-object library (.so).",
-      "description": "On typical ELF/Linux GCC systems, compile source with -fPIC or suitable position-independent code and link the objects with -shared to libNAME.so. This is platform-specific, not ISO C. Compile-time linker success does not guarantee the dynamic loader will later find the .so.",
+      "description": "On typical ELF/Linux GCC systems, compile source with -fPIC or suitable position-independent code and link the objects with -shared to libNAME.so. This is platform-specific, not ISO C. Compile-time linker success does not guarantee the dynamic loader will later find the .so. Workshop 05 pp. 8–20 contrasts linking an object file into each executable with linking a reusable .so. A dependent executable can avoid recompilation after a library implementation change only if its interface and ABI remain compatible; whether Make relinks it depends on the declared prerequisites.",
       "syntax": "libctest.so: module1.o module2.o\n\t$(CC) -shared $^ -o $@",
       "options": [
         {
@@ -788,6 +788,10 @@
         {
           "command": "module1.o: module1.c module1.h\n\t$(CC) -fPIC -c module1.c -o module1.o\n\nlibctest.so: module1.o\n\t$(CC) -shared module1.o -o libctest.so",
           "description": "Corrects the inconsistent filenames in Tutorial 04 p. 27 while preserving its technique."
+        },
+        {
+          "command": "CC = gcc\nCFLAGS = -std=c99 -Wall -fPIC\n\nlinked-list.o: linked-list.c linked-list.h\n\t$(CC) $(CFLAGS) -c linked-list.c -o $@\n\nliblinked-list.so: linked-list.o\n\t$(CC) -shared $^ -o $@",
+          "description": "Workshop 05 p. 15: use actual TAB-indented recipes and automatic variables to build a Linux shared object."
         }
       ],
       "keywords": [
@@ -805,7 +809,7 @@
       "category": "Libraries & Linking",
       "type": "command",
       "summary": "Explain compiler, linker and library flags used in Make recipes.",
-      "description": "GCC is a compiler driver that can preprocess, compile, assemble and link. -c stops before linking; -o sets the output name; -lNAME requests libNAME; -L adds library-search directories; -I adds header-search directories. GCC returns zero for a successful command and nonzero for failure (exact nonzero code varies).",
+      "description": "GCC is a compiler driver that can preprocess, compile, assemble and link. -c stops before linking; -o sets the output name; -lNAME requests libNAME; -L adds library-search directories; -I adds header-search directories. GCC returns zero for a successful command and nonzero for failure (exact nonzero code varies). Workshop 05 pp. 24–25 uses -fvisibility=hidden to change default ELF symbol exports; public declarations are explicitly annotated in the C header. Compiler options are passed to GCC in a Make recipe; they are not GNU Make command-line switches.",
       "syntax": "gcc [OPTIONS] SOURCE... [-o OUTPUT]",
       "options": [
         {
@@ -871,6 +875,10 @@
         {
           "flag": "-MMD -MP",
           "description": "Generate dependency files for user headers and phony prerequisites (advanced)."
+        },
+        {
+          "flag": "-fvisibility=hidden",
+          "description": "GCC: make symbols hidden by default on supported ELF targets; apply when compiling source, mark public API explicitly."
         }
       ],
       "examples": [
@@ -921,6 +929,102 @@
         "MMD",
         "MP"
       ]
+    },
+    {
+      "id": "make-ldd",
+      "name": "ldd",
+      "category": "Libraries & Linking",
+      "type": "command",
+      "summary": "List shared-object dependencies of an ELF executable or library.",
+      "description": "ldd on Linux reports the dynamic libraries a supplied file requires and where they resolve; \"not found\" means a required dependency was not resolved in that environment. The output and dynamic loader behavior depend on platform configuration. It produces text, not a function return value; the process exit status is 0 for a successful inspection and nonzero on error (exact error code may vary).",
+      "syntax": "ldd [OPTION]... FILE...",
+      "options": [
+        {
+          "flag": "-v / --verbose",
+          "description": "Display additional dependency and symbol version information."
+        },
+        {
+          "flag": "-u / --unused",
+          "description": "Report unused direct dependencies where supported by Linux ldd."
+        }
+      ],
+      "examples": [
+        {
+          "command": "ldd ./app\nldd ./liblinked-list.so",
+          "description": "Workshop 05 p. 23: inspect a program and a shared object; output paths depend on the system."
+        }
+      ],
+      "keywords": [
+        "ldd",
+        "dependencies",
+        ".so",
+        "not found"
+      ],
+      "note": "Linux tool; use on trusted files only. Displayed addresses and library locations are environment-specific."
+    },
+    {
+      "id": "make-ld-library-path",
+      "name": "LD_LIBRARY_PATH (Linux loader)",
+      "category": "Libraries & Linking",
+      "type": "concept",
+      "summary": "Add temporary directories to the Linux runtime library search path.",
+      "description": "The dynamic loader uses LD_LIBRARY_PATH when searching for compatible shared libraries, subject to secure-execution restrictions and other search rules. Set it for one invocation rather than making a machine-wide change during local development. It affects runtime loading, not GCC -L link-time search.",
+      "syntax": "LD_LIBRARY_PATH=DIR ./app",
+      "options": [
+        {
+          "flag": "DIR",
+          "description": "Colon-separated directory search path; . is the current working directory."
+        }
+      ],
+      "examples": [
+        {
+          "command": "LD_LIBRARY_PATH=. ./app",
+          "description": "Workshop 05 p. 22: locate a .so in the current directory for a local demonstration."
+        }
+      ],
+      "keywords": [
+        "LD_LIBRARY_PATH",
+        "runtime loader",
+        "lib not found",
+        "-L"
+      ],
+      "note": "Environment variable: no return value itself. The invoked program exits according to its own behavior; if a required library is missing, the loader normally reports an error and the program does not start. Linux/ELF."
+    },
+    {
+      "id": "make-objdump",
+      "name": "objdump -d",
+      "category": "Libraries & Linking",
+      "type": "command",
+      "summary": "Inspect machine-code disassembly in an object or executable.",
+      "description": "GNU objdump -d displays assembly instructions in code sections. It is useful for comparing symbols across executable and shared-object files; disassembly alone does not prove how memory is shared while programs run. Output is text. A successful command exits 0; errors return a nonzero process status.",
+      "syntax": "objdump -d FILE",
+      "options": [
+        {
+          "flag": "-d / --disassemble",
+          "description": "Disassemble sections expected to contain instructions."
+        },
+        {
+          "flag": "-t / --syms",
+          "description": "Display the ordinary symbol table."
+        },
+        {
+          "flag": "-T / --dynamic-syms",
+          "description": "Display the dynamic symbol table on supporting formats."
+        }
+      ],
+      "examples": [
+        {
+          "command": "objdump -d ./app\nobjdump -d ./liblinked-list.so",
+          "description": "Workshop 05 pp. 11–12, 19: compare the code found in a program and a shared object, without reproducing machine-specific addresses."
+        }
+      ],
+      "keywords": [
+        "objdump",
+        "disassembly",
+        "symbols",
+        "ELF"
+      ],
+      "note": "GNU binutils tool; flags belong to objdump, not make. No disassembler was run for this reference."
     }
   ],
   "topics": [
@@ -1145,6 +1249,26 @@
           "title": "Naming consistency",
           "body": "Ensure target, object source and output names are consistent; the slides mix my-library.c with linked-list.c in one example.",
           "items": []
+        },
+        {
+          "title": "Multiple applications",
+          "body": "Workshop 05 pp. 8–20 shows one object linked into three executables versus a .so linked as a separate runtime dependency. A Makefile dependency on the .so determines whether an executable is relinked after the library changes.",
+          "items": []
+        },
+        {
+          "title": "Runtime discovery",
+          "body": "On Linux, -L. allows the linker to find a library during the build. The runtime loader needs a configured search path, such as LD_LIBRARY_PATH for a local demonstration or an appropriate installed path or RUNPATH.",
+          "items": []
+        },
+        {
+          "title": "Binary visibility",
+          "body": "GCC -fvisibility=hidden applies to compilation; an exported API can be marked with __attribute__((visibility(\"default\"))). Dynamic symbol visibility is distinct from interface and ABI compatibility.",
+          "items": []
+        },
+        {
+          "title": "Inspect dependencies",
+          "body": "ldd displays shared-object dependencies; objdump -d disassembles object code. The source screenshots show these commands but their paths, sizes and addresses are machine-specific.",
+          "items": []
         }
       ],
       "examples": [
@@ -1217,6 +1341,60 @@
         "CLINK",
         "CCLINK",
         "safety"
+      ]
+    },
+    {
+      "id": "make-guide-shared-library-workshop",
+      "type": "guide",
+      "name": "Shared objects across multiple programs",
+      "category": "Libraries & Linking",
+      "summary": "Understand the Make rules and distinct build, link, load, and inspection steps.",
+      "description": "Workshop 05 pp. 2–25 is a multi-program Linux/ELF build case study. It illustrates principles, not portable file-size benchmarks.",
+      "sections": [
+        {
+          "title": "Object linked into each program",
+          "body": "Make can build linked-list.o once, then link it into several executables; each resulting executable contains its own linked copy of the needed object code.",
+          "items": []
+        },
+        {
+          "title": "Shared object",
+          "body": "Build PIC source into linked-list.o and link liblinked-list.so using GCC -shared. -L. -llinked-list finds liblinked-list.so at application link time.",
+          "items": []
+        },
+        {
+          "title": "Runtime loading",
+          "body": "LD_LIBRARY_PATH=. can direct the Linux loader to a current-directory .so for a local demonstration. It does not replace link-time -L.",
+          "items": []
+        },
+        {
+          "title": "Rebuild behavior",
+          "body": "Make rebuild decisions follow declared prerequisites. A changed .so alone does not imply client source recompilation, but client relinking may be necessary depending on Make rules and ABI changes.",
+          "items": []
+        },
+        {
+          "title": "Inspection and exports",
+          "body": "ldd checks dependencies; objdump -d shows disassembly. -fvisibility=hidden and a default-visibility attribute restrict the exported API on supported GCC ELF targets.",
+          "items": []
+        },
+        {
+          "title": "Source limitations",
+          "body": "Workshop p. 6 does not check malloc before dereference; its borrowed const char * is freed only as a node. The screenshots' sizes and no-recompile claims depend on their exact Makefile and environment.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "liblinked-list.so: linked-list.o\n\t$(CC) -shared $^ -o $@\napp: app.o liblinked-list.so\n\t$(CC) app.o -L. -llinked-list -o $@",
+          "description": "Adapted from Workshop 05 pp. 15–16; actual TAB bytes in recipes. The explicit .so prerequisite lets Make build the library and relink app when it changes, unlike the source slide."
+        }
+      ],
+      "keywords": [
+        "shared object",
+        "Makefile",
+        "PIC",
+        "loader",
+        "ldd",
+        "visibility"
       ]
     }
   ]

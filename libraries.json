@@ -25,8 +25,8 @@
     },
     {
       "id": "c-cpp",
-      "name": "C / C++",
-      "description": "C and C++ language reference",
+      "name": "C",
+      "description": "ISO C99 language and toolchain reference",
       "data": "libraries/c-cpp.json",
       "versions": "libraries/c-cpp-versions.json",
       "entryLabel": "entries",
@@ -46,8 +46,34 @@
         "Build & Debugging"
       ],
       "searchPlaceholder": "Search pointers, arrays, functions, types...",
-      "searchHint": "Search C / C++ functions, operators, types, concepts and examples.",
-      "emptyMessage": "The C / C++ library is ready. Entries will be added in a separate conversation."
+      "searchHint": "Search C99 functions, operators, types, ADTs and examples.",
+      "emptyMessage": "No C entries are available yet."
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "description": "C++11 reference plus synchronized C source material",
+      "data": "libraries/cpp.json",
+      "versions": "libraries/cpp-versions.json",
+      "entryLabel": "entries",
+      "guideLabel": "guides",
+      "categories": [
+        "All",
+        "Fundamentals",
+        "Types & Variables",
+        "Operators & Expressions",
+        "Control Flow",
+        "Functions",
+        "Pointers & Memory",
+        "Arrays & Strings",
+        "Input & Output",
+        "Structures & Classes",
+        "Standard Library",
+        "Build & Debugging"
+      ],
+      "searchPlaceholder": "Search C++11, references, new, cout, C functions...",
+      "searchHint": "C++11 entries plus labeled inherited C99 references.",
+      "emptyMessage": "No C++ entries are available yet."
     },
     {
       "id": "make",

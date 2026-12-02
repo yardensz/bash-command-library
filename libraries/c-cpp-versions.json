@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "1.5.0",
+  "latestVersion": "1.6.0",
   "releases": [
+    {
+      "version": "1.6.0",
+      "date": "2026-12-02",
+      "title": "C ADTs, callbacks and shared objects",
+      "summary": "Extend the C99 reference with generic ADTs, opaque structs, hash-table collision concepts, and Linux shared-library visibility and loading; retain all earlier entries.",
+      "commandCount": 154,
+      "topicCount": 37,
+      "snapshot": "libraries/history/c-cpp/1.6.0.json"
+    },
     {
       "version": "1.5.0",
       "date": "2026-11-28",

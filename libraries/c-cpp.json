@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "1.5.0",
-  "updatedAt": "2026-11-28",
+  "version": "1.6.0",
+  "updatedAt": "2026-12-02",
   "commands": [
     {
       "id": "c-c-program-structure",
@@ -218,12 +218,16 @@
       "category": "Types & Variables",
       "type": "keyword",
       "summary": "Give an existing type an alias.",
-      "description": "A typedef creates a type name, not a new distinct type. It can simplify complex pointer or function pointer declarations, but avoid hiding important pointer semantics.",
+      "description": "A typedef creates a type name, not a new distinct type. It can simplify complex pointer or function pointer declarations, but avoid hiding important pointer semantics. It can also name a callback type such as a pointer to a function returning an allocated copy.",
       "syntax": "typedef unsigned long counter_t;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    typedef unsigned long counter_t;\n    counter_t count = 5UL;\n    printf(\"%lu\\n\", count);\n    return 0;\n}\n",
           "description": "Defines and uses a convenient alias."
+        },
+        {
+          "command": "typedef void *(*clone_func_t)(const void *element);",
+          "description": "Tutorial 05 pp. 2, 15: alias for the function-pointer signature."
         }
       ],
       "keywords": [
@@ -1279,12 +1283,16 @@
       "category": "Functions",
       "type": "concept",
       "summary": "Store the address of a callable function.",
-      "description": "A function pointer's type includes parameter and return types. Parentheses around (*name) distinguish a pointer from a function returning a pointer.",
+      "description": "A function pointer's type includes parameter and return types. Parentheses around (*name) distinguish a pointer from a function returning a pointer. A typedef can name a callback signature. The callback returns the declared return type; an ADT must define callback ownership and failure handling.",
       "syntax": "int (*operation)(int, int);",
       "examples": [
         {
           "command": "#include <stdio.h>\nint add(int a, int b) { return a + b; }\nint main(void) {\n    int (*operation)(int, int) = add;\n    printf(\"%d\\n\", operation(4, 5));\n    return 0;\n}\n",
           "description": "Calls a function through a pointer with a matching signature."
+        },
+        {
+          "command": "typedef void *(*clone_func_t)(const void *source);\nvoid *clone_int(const void *source);\nint value = 7;\nclone_func_t clone = clone_int;\nvoid *copy = clone(&value);",
+          "description": "Tutorial 05 pp. 2, 14–15: a callback is passed as a function pointer; clone_int and value are illustrative declarations."
         }
       ],
       "keywords": [
@@ -1446,12 +1454,16 @@
       "category": "Pointers & Memory",
       "type": "type",
       "summary": "Hold a generic object pointer.",
-      "description": "A void* can receive pointers to object types and convert back. C permits implicit conversion between void* and object pointers. Standard C does not allow dereferencing a void* or doing arithmetic on it directly.",
+      "description": "A void* can receive pointers to object types and convert back. C permits implicit conversion between void* and object pointers. Standard C does not allow dereferencing a void* or doing arithmetic on it directly. A void pointer has no pointed-to object type: dereference and sizeof *p are invalid in ISO C. The size of int is implementation-dependent. Generic containers must restore the known object type before accessing it.",
       "syntax": "void *generic = &value;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int value = 12;\n    void *generic = &value;\n    int *typed = generic;\n    printf(\"%d\\n\", *typed);\n    return 0;\n}\n",
           "description": "Converts a generic object pointer back to its original type."
+        },
+        {
+          "command": "int x = 3;\nvoid *p = &x;\nint *typed = p;\nint result = *typed;",
+          "description": "Tutorial 05 pp. 5–7: a C99 generic object pointer is converted back before dereference."
         }
       ],
       "keywords": [
@@ -3936,7 +3948,7 @@
       "category": "Build & Debugging",
       "type": "concept",
       "summary": "Create a Linux shared-object library and link against it.",
-      "description": "For typical ELF/Linux targets, compile with -fPIC (position-independent code), link .o with -shared to a libNAME.so file, and link consumers with -L DIR -lNAME. This does not guarantee runtime loader discovery. The lecture demonstrates -fpic and -shared; object/source naming typos are normalized in the sample.",
+      "description": "For typical ELF/Linux targets, compile with -fPIC (position-independent code), link .o with -shared to a libNAME.so file, and link consumers with -L DIR -lNAME. This does not guarantee runtime loader discovery. The lecture demonstrates -fpic and -shared; object/source naming typos are normalized in the sample. Workshop 05 pp. 15–23 adds a multi-program example and separates link-time library search from Linux runtime loading. A changed .so can be replaced without rebuilding clients only when the exported interface and ABI remain compatible.",
       "syntax": "gcc -fPIC -c module1.c -o module1.o\ngcc -shared module1.o -o libctest.so\ngcc main.o -L. -lctest -o program",
       "options": [
         {
@@ -3960,6 +3972,10 @@
         {
           "command": "gcc -fPIC -c module1.c -o module1.o\ngcc -shared module1.o -o libctest.so",
           "description": "Adapted from Tutorial 04 p. 27, with consistent names; commands shown for syntax only."
+        },
+        {
+          "command": "gcc -fPIC -c linked-list.c -o linked-list.o\ngcc -shared linked-list.o -o liblinked-list.so\ngcc main.o -L. -llinked-list -o app",
+          "description": "Workshop 05 pp. 15–16: build a Linux .so and link an executable; commands are syntax illustrations."
         }
       ],
       "keywords": [
@@ -3977,7 +3993,7 @@
       "category": "Build & Debugging",
       "type": "concept",
       "summary": "Find libNAME.a or libNAME.so during linking.",
-      "description": "GCC forwards -L DIR to the linker as a directory in which to search for libraries; -lNAME asks the linker to search for a corresponding library such as libNAME.so or libNAME.a. The link command’s order can matter, especially for static libraries. The existence of a shared library at link time does not ensure it is found at runtime.",
+      "description": "GCC forwards -L DIR to the linker as a directory in which to search for libraries; -lNAME asks the linker to search for a corresponding library such as libNAME.so or libNAME.a. The link command’s order can matter, especially for static libraries. The existence of a shared library at link time does not ensure it is found at runtime. On Linux, LD_LIBRARY_PATH or an embedded RUNPATH can direct runtime resolution; -L only affects linking. Avoid assuming a new .so is ABI-compatible with every old executable.",
       "syntax": "gcc main.o -Lpath/to/library-directory -lctest -o prog.exe",
       "options": [
         {
@@ -3997,6 +4013,10 @@
         {
           "command": "gcc module1.o module2.o -o prog.exe -Lpath/to/library-directory -lctest",
           "description": "Tutorial 04 p. 28 example; library name -lctest corresponds to libctest."
+        },
+        {
+          "command": "LD_LIBRARY_PATH=. ./app",
+          "description": "Workshop 05 pp. 21–23: run an illustrative app with a current-directory runtime library search path."
         }
       ],
       "keywords": [
@@ -4053,6 +4073,90 @@
         "unlink"
       ],
       "note": "Return value: 0 on success, nonzero on failure. This operation deletes a named file: avoid executing unreviewed examples."
+    },
+    {
+      "id": "c-opaque-struct",
+      "name": "Opaque struct / incomplete type",
+      "category": "Structures & Classes",
+      "type": "concept",
+      "summary": "Hide struct fields behind an interface in a public header.",
+      "description": "Declare struct person in a header without defining its fields, then define it privately in a .c file. Clients may hold struct person * and call functions but cannot access fields or use sizeof(struct person) until the type is complete. A function returning struct person * returns a pointer to the created object, or a documented failure sentinel such as NULL.",
+      "syntax": "struct person;\nstruct person *person_create(void);\nvoid person_destroy(struct person *p);",
+      "examples": [
+        {
+          "command": "/* public header */\nstruct person;\nint person_get_age(const struct person *p);",
+          "description": "Tutorial 05 pp. 16–17: the user sees an opaque pointer and a getter."
+        }
+      ],
+      "keywords": [
+        "opaque pointer",
+        "incomplete type",
+        "ADT",
+        "encapsulation"
+      ],
+      "note": "Concept: no return value. The illustrative getter returns int; define error handling separately. The destructor returns void."
+    },
+    {
+      "id": "c-adt-clone-callback",
+      "name": "Clone callback for a generic C ADT",
+      "category": "Functions",
+      "type": "concept",
+      "summary": "Let a container copy an element without knowing its concrete type.",
+      "description": "An ADT accepts a typed function pointer when created, then calls that user-provided function to copy elements. Document whether the ADT owns the copy, how it releases it, and the callback failure contract. An illustrative heap-allocating callback returns a new pointer on success and NULL on allocation failure.",
+      "syntax": "typedef void *(*clone_func_t)(const void *element);",
+      "options": [
+        {
+          "flag": "element",
+          "description": "Pointer to a live source object of the type agreed by caller and container."
+        }
+      ],
+      "examples": [
+        {
+          "command": "typedef void *(*clone_func_t)(const void *element);\nstruct list *list_create(clone_func_t clone);",
+          "description": "Tutorial 05 pp. 13–15: the user supplies a callback to the generic list."
+        }
+      ],
+      "keywords": [
+        "callback",
+        "void *",
+        "clone",
+        "ownership",
+        "generic container"
+      ],
+      "note": "Callback return is a new element pointer or NULL in this example; list_create return is interface-specific, and its error contract must be documented by the ADT."
+    },
+    {
+      "id": "c-gcc-symbol-visibility",
+      "name": "GCC shared-library symbol visibility",
+      "category": "Build & Debugging",
+      "type": "concept",
+      "summary": "Choose which ELF functions are exported from a shared library.",
+      "description": "On GCC ELF targets, compile objects with -fvisibility=hidden to make ordinary definitions non-exported by default; mark public API declarations with __attribute__((visibility(\"default\"))). This controls dynamic symbol visibility, not function return values or binary compatibility.",
+      "syntax": "#define EXPORT __attribute__((visibility(\"default\")))\nEXPORT int count_items(void);",
+      "options": [
+        {
+          "flag": "-fvisibility=hidden",
+          "description": "GCC option for default hidden visibility; set when compiling shared-object sources."
+        },
+        {
+          "flag": "__attribute__((visibility(\"default\")))",
+          "description": "GCC annotation restoring default visibility on a public declaration."
+        }
+      ],
+      "examples": [
+        {
+          "command": "#define EXPORT __attribute__((visibility(\"default\")))\nEXPORT int count_items(void);",
+          "description": "Workshop 05 pp. 24–25: annotate a public API declaration while using GCC visibility control."
+        }
+      ],
+      "keywords": [
+        "GCC",
+        "ELF",
+        "export",
+        "visibility",
+        "shared object"
+      ],
+      "note": "The illustrative function returns int; the export macro itself has no return value. GCC ELF-specific, not ISO C."
     }
   ],
   "topics": [
@@ -4370,6 +4474,11 @@
         {
           "title": "Function pointer",
           "body": "int (*f)(int) is a pointer to a function taking int and returning int.",
+          "items": []
+        },
+        {
+          "title": "Function pointer returning a pointer",
+          "body": "int *(*callback)(char *, int) is a variable holding a pointer to a function taking char * and int and returning int *; int *foo(char *, int) declares the function itself. Tutorial 05 p. 2.",
           "items": []
         }
       ],
@@ -5649,6 +5758,21 @@
           "title": "Source inconsistencies",
           "body": "Tutorial 04 p. 27 has inconsistent my-library.c/linked-list.c names; p. 23 has CLINK vs CCLINK. Those examples are corrected for clear syntax.",
           "items": []
+        },
+        {
+          "title": "Workshop 05 multi-program comparison",
+          "body": "Linking the same .o into multiple executables includes the implementation in each executable. A Linux .so can be reused as a separate runtime dependency. Actual memory sharing and file sizes depend on the platform and build.",
+          "items": []
+        },
+        {
+          "title": "Visibility and ABI",
+          "body": "Use GCC -fvisibility=hidden when compiling the shared-library objects and explicitly mark public declarations __attribute__((visibility(\"default\"))). A compatible API declaration alone does not guarantee binary compatibility.",
+          "items": []
+        },
+        {
+          "title": "Diagnostics",
+          "body": "ldd shows ELF library dependencies; objdump -d disassembles code. Linux LD_LIBRARY_PATH affects the runtime loader, while GCC -L affects the link step.",
+          "items": []
         }
       ],
       "examples": [
@@ -5821,6 +5945,98 @@
         "EOF vs error",
         "fflush stdout",
         "fclose check"
+      ]
+    },
+    {
+      "id": "c-guide-generic-adts",
+      "type": "guide",
+      "name": "Generic C ADTs: pointers, callbacks and ownership",
+      "category": "Pointers & Memory",
+      "summary": "Store different element types with an explicit lifetime contract.",
+      "description": "Tutorial 05 pp. 3–19 contrasts storing a borrowed pointer with cloning and owning each element.",
+      "sections": [
+        {
+          "title": "Borrowed values",
+          "body": "Storing void * keeps an address, not a copy. If the caller overwrites a buffer, a node referencing it sees the new bytes. The source object must outlive each stored pointer.",
+          "items": []
+        },
+        {
+          "title": "Owned values",
+          "body": "A clone callback can create a separate element. Check for NULL if the callback uses NULL for allocation failure; the ADT needs a matching destroy callback for copied values.",
+          "items": []
+        },
+        {
+          "title": "Function pointer contract",
+          "body": "typedef void *(*clone_func_t)(const void *); names a callback accepting a pointer and returning another pointer. Creation takes the callback; later insertions invoke it.",
+          "items": []
+        },
+        {
+          "title": "Opaque API",
+          "body": "A forward-declared struct in the public header hides fields; the implementation provides create, destroy, getters and operations. A declaration alone does not create the object.",
+          "items": []
+        },
+        {
+          "title": "Slide corrections",
+          "body": "Tutorial 05 pp. 10–11 refer to undeclared tail and inconsistent element/value fields; p. 12 reuses one mutable buffer without initializing the list. These are problem illustrations, not complete copy-ready functions.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "char a[] = \"first\";\nvoid *borrowed = a;\nchar b[] = \"second\";\n/* borrowed still points at a, whose lifetime must continue. */",
+          "description": "Short pointer-lifetime illustration; no linked-list implementation or runtime result is claimed."
+        }
+      ],
+      "keywords": [
+        "ADT",
+        "void *",
+        "callback",
+        "lifetime",
+        "clone",
+        "opaque"
+      ]
+    },
+    {
+      "id": "c-guide-hash-tables-chaining",
+      "type": "guide",
+      "name": "Hash table ADT and collision chains",
+      "category": "Structures & Classes",
+      "summary": "Map keys into buckets and handle collisions with lists.",
+      "description": "Tutorial 05 pp. 20–25 outlines a hash table layered on a generic linked-list interface; the slides give a proposed API but no implementation.",
+      "sections": [
+        {
+          "title": "Hash callback",
+          "body": "A hash callback maps a key to an index from 0 through N - 1. The caller needs N > 0 and a policy for invalid indexes.",
+          "items": []
+        },
+        {
+          "title": "Collisions",
+          "body": "Two distinct keys can map to the same bucket; a list in that bucket retains both pairs and a comparison callback distinguishes keys.",
+          "items": []
+        },
+        {
+          "title": "Generic ownership",
+          "body": "Key and value callbacks can clone and destroy their respective objects. Comparison is needed for keys; value equality is not required for lookup.",
+          "items": []
+        },
+        {
+          "title": "Return contracts",
+          "body": "The lecture declares ht_key_t and ht_val_t as void * and a lookup returning ht_val_t, but does not define whether missing keys return NULL, whether NULL is a valid value, or how insertion failure is reported. Define these contracts in an actual interface.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "typedef void *ht_key_t;\ntypedef void *ht_val_t;\ntypedef int (*hash_func_t)(ht_key_t key, int bucket_count);",
+          "description": "Source API fragments from Tutorial 05 p. 24; hash_func_t returns an index only for valid inputs."
+        }
+      ],
+      "keywords": [
+        "hash table",
+        "bucket",
+        "collision",
+        "chaining",
+        "lookup"
       ]
     }
   ]

@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "0.1.0",
+  "latestVersion": "0.2.0",
   "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-02",
+      "title": "Shared-object workshop and Linux loader",
+      "summary": "Expand GNU Make shared-library rules and add ldd, objdump, runtime search path and a multi-program guide.",
+      "commandCount": 29,
+      "topicCount": 7,
+      "snapshot": "libraries/history/make/0.2.0.json"
+    },
     {
       "version": "0.1.0",
       "date": "2026-11-25",

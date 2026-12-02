@@ -1,0 +1,800 @@
+{
+  "schemaVersion": 1,
+  "commands": [
+    {
+      "id": "cpp-gpp",
+      "name": "g++ compiler driver",
+      "category": "Build & Debugging",
+      "type": "command",
+      "summary": "Compile and link C++ source with the requested language standard.",
+      "description": "g++ drives C++ compilation and normally links the C++ standard library automatically. -c compiles without linking; a subsequent g++ invocation links objects. The process exits 0 on success and nonzero if a step fails; warnings alone need not fail the command.",
+      "syntax": "g++ -std=c++11 -Wall -g -c file.cpp -o file.o\ng++ file.o -o program",
+      "options": [
+        {
+          "flag": "-std=c++11",
+          "description": "Compile in ISO C++11 mode; other standards need another value."
+        },
+        {
+          "flag": "-c",
+          "description": "Produce an object file without linking."
+        },
+        {
+          "flag": "-o FILE",
+          "description": "Set output filename."
+        },
+        {
+          "flag": "-g",
+          "description": "Generate debugger information."
+        },
+        {
+          "flag": "-Wall",
+          "description": "Enable a useful set of warnings, not all warnings."
+        }
+      ],
+      "examples": [
+        {
+          "command": "g++ -std=c++11 -Wall -c main.cpp -o main.o\ng++ main.o -o app",
+          "description": "Tutorial 06 p. 3: compile and link separate C++11 steps."
+        }
+      ],
+      "keywords": [
+        "g++",
+        "C++11",
+        "compile",
+        "link",
+        "headers"
+      ],
+      "note": "A .cpp suffix conventionally denotes C++ source. Standard library headers such as <iostream> and <cstdio> have no .h suffix."
+    },
+    {
+      "id": "cpp-new",
+      "name": "new (single object)",
+      "category": "Pointers & Memory",
+      "type": "operator",
+      "summary": "Allocate and initialize an object using a C++ new-expression.",
+      "description": "new T returns T* pointing to the new object. new int leaves a built-in int uninitialized; new int(7) initializes it to 7. Ordinary throwing new reports allocation failure with std::bad_alloc, not a NULL return. Initialization may also throw. Release with delete, never free.",
+      "syntax": "T *p = new T(value);",
+      "options": [
+        {
+          "flag": "T",
+          "description": "Complete allocatable object type, such as int."
+        },
+        {
+          "flag": "value",
+          "description": "Optional initializer; use new int() to value-initialize to zero."
+        }
+      ],
+      "examples": [
+        {
+          "command": "int *p = new int(7);\n// Use *p while p is valid.\ndelete p;",
+          "description": "Tutorial 06 pp. 4–5: allocate one initialized integer and release it."
+        }
+      ],
+      "keywords": [
+        "new",
+        "bad_alloc",
+        "allocation"
+      ],
+      "note": "Return: T* on success; ordinary allocation failure throws std::bad_alloc. C++11."
+    },
+    {
+      "id": "cpp-new-array",
+      "name": "new[] (array)",
+      "category": "Pointers & Memory",
+      "type": "operator",
+      "summary": "Allocate a dynamically sized C++ array.",
+      "description": "new T[n] returns a pointer to the first element of a dynamically allocated array. Built-in elements from new int[n] are uninitialized; new int[n]() value-initializes them. Ordinary allocation failure throws std::bad_alloc, and an invalid size may throw std::bad_array_new_length. Pair with delete[].",
+      "syntax": "T *a = new T[n];",
+      "options": [
+        {
+          "flag": "T",
+          "description": "Element type."
+        },
+        {
+          "flag": "n",
+          "description": "Nonnegative number of elements within permitted allocation size."
+        }
+      ],
+      "examples": [
+        {
+          "command": "int n = 3;\nint *a = new int[n]();\na[0] = 5;\ndelete[] a;",
+          "description": "Tutorial 06 pp. 4–5: allocate and release an array; value initialization is an added clarification."
+        }
+      ],
+      "keywords": [
+        "new[]",
+        "array",
+        "delete[]"
+      ],
+      "note": "Return: T* on success; ordinary allocation failure throws, rather than returning NULL. C++11."
+    },
+    {
+      "id": "cpp-delete",
+      "name": "delete (single object)",
+      "category": "Pointers & Memory",
+      "type": "operator",
+      "summary": "Destroy an object and free storage allocated by matching new.",
+      "description": "delete p ends the lifetime of an object created by a compatible single-object new-expression and releases its storage. delete on a null pointer does nothing. Do not use it on memory allocated by new[] or malloc, and do not use p after deletion.",
+      "syntax": "delete p;",
+      "options": [
+        {
+          "flag": "p",
+          "description": "Null pointer or pointer from a matching single-object new-expression."
+        }
+      ],
+      "examples": [
+        {
+          "command": "int *p = new int(4);\ndelete p;\np = nullptr;",
+          "description": "Tutorial 06 pp. 4–5: match single-object new with delete."
+        }
+      ],
+      "keywords": [
+        "delete",
+        "destructor",
+        "deallocation"
+      ],
+      "note": "Return: no value; side effect is destruction and deallocation. nullptr is available since C++11."
+    },
+    {
+      "id": "cpp-delete-array",
+      "name": "delete[] (array)",
+      "category": "Pointers & Memory",
+      "type": "operator",
+      "summary": "Destroy an array and free storage allocated by matching new[].",
+      "description": "delete[] a destroys all array elements and releases the matching array allocation; a null pointer is permitted. delete and delete[] are not interchangeable. Do not mix C++ new/delete with C malloc/free.",
+      "syntax": "delete[] a;",
+      "options": [
+        {
+          "flag": "a",
+          "description": "Null pointer or pointer returned from a compatible array new-expression."
+        }
+      ],
+      "examples": [
+        {
+          "command": "int *a = new int[3];\ndelete[] a;\na = nullptr;",
+          "description": "Tutorial 06 pp. 4–5: match new[] with delete[]."
+        }
+      ],
+      "keywords": [
+        "delete[]",
+        "array",
+        "lifetime"
+      ],
+      "note": "Return: no value. Mismatched allocation/deallocation causes undefined behavior."
+    },
+    {
+      "id": "cpp-const",
+      "name": "const and const-correctness in C++",
+      "category": "Types & Variables",
+      "type": "keyword",
+      "summary": "Prevent mutation through a name or pointer while preserving a type.",
+      "description": "const int limit cannot be assigned a new value. const int *p prevents writing through p; int *const p fixes the pointer itself. Prefer typed constants to simple textual macros; the const keyword also exists in C99.",
+      "syntax": "const int limit = 100;\nconst int *p = &limit;",
+      "examples": [
+        {
+          "command": "const int limit = 100;\nint value = 2;\nconst int *read_only = &value;",
+          "description": "Tutorial 06 p. 6 and handwritten const-pointer note: limit is typed and read_only does not permit mutation via that pointer."
+        }
+      ],
+      "keywords": [
+        "const",
+        "pointer to const",
+        "type checking"
+      ],
+      "note": "No return value: const is a type qualifier. Check the qualified object and pointer separately."
+    },
+    {
+      "id": "cpp-reference",
+      "name": "T& (lvalue reference)",
+      "category": "Pointers & Memory",
+      "type": "type",
+      "summary": "Give an existing object another name without copying it.",
+      "description": "A non-const lvalue reference must bind to a suitable existing lvalue at initialization and cannot later be rebound. Assignment through it modifies the referred object. A valid binding does not guarantee lifetime forever: returning a reference to a destroyed local object dangles.",
+      "syntax": "int value = 1;\nint &alias = value;",
+      "examples": [
+        {
+          "command": "int value = 1;\nint &alias = value;\nalias = 2; // value is now 2",
+          "description": "Tutorial 06 pp. 7–8: aliasing and assignment; shown result follows language semantics, not execution."
+        }
+      ],
+      "keywords": [
+        "reference",
+        "alias",
+        "lvalue",
+        "dangling"
+      ],
+      "note": "A reference declaration has no return value. A function returning T& yields a reference to a live T; it must not return a reference to a destroyed local object."
+    },
+    {
+      "id": "cpp-const-reference",
+      "name": "const T& (reference to const)",
+      "category": "Pointers & Memory",
+      "type": "type",
+      "summary": "Bind to an object or temporary for read-only access without copying.",
+      "description": "const T& can bind to an appropriate temporary, unlike non-const T&. Binding a temporary in a local declaration generally extends its lifetime to the lifetime of the reference, with important exceptions in other contexts. Mutation through this reference is forbidden.",
+      "syntax": "const int &r = 1;",
+      "examples": [
+        {
+          "command": "const int &answer = 1 + 2;\nint copy = answer;",
+          "description": "Tutorial 06 p. 8: a const reference can bind to a temporary integer."
+        }
+      ],
+      "keywords": [
+        "const reference",
+        "temporary",
+        "lifetime"
+      ],
+      "note": "No return value for the declaration; answer refers to a live temporary during the reference lifetime in this example."
+    },
+    {
+      "id": "cpp-reference-parameters",
+      "name": "Reference parameters and returns",
+      "category": "Functions",
+      "type": "concept",
+      "summary": "Pass a variable for in-place modification or return an alias.",
+      "description": "A T& parameter refers to the caller's object; assignment through it changes that object. A function returning T& can be assigned through only if it refers to an object still alive after the function returns. Document errors and preconditions for such functions.",
+      "syntax": "void increment(int &x);\nint &first(int *array);",
+      "options": [
+        {
+          "flag": "x",
+          "description": "Reference to caller-owned int; caller retains ownership."
+        }
+      ],
+      "examples": [
+        {
+          "command": "void increment(int &x) { ++x; }\nint number = 4;\nincrement(number);",
+          "description": "Tutorial 06 pp. 8–10: the caller sees a mutation without a pointer parameter."
+        }
+      ],
+      "keywords": [
+        "out parameter",
+        "reference return",
+        "swap",
+        "get_max"
+      ],
+      "note": "increment returns void; a function declared int& returns a reference, not an integer copy. Do not return a reference to a local automatic object."
+    },
+    {
+      "id": "cpp-overload",
+      "name": "Function overloading",
+      "category": "Functions",
+      "type": "concept",
+      "summary": "Use one function name for multiple distinct parameter lists.",
+      "description": "C++ overload resolution chooses among functions by argument types and other rules. Different return type alone does not form an overload; an ambiguous call is ill-formed. Each overload returns the type declared in its own signature; void overloads return no value.",
+      "syntax": "void print(int);\nvoid print(double);",
+      "options": [
+        {
+          "flag": "arguments",
+          "description": "Number and types of expressions used to select a viable overload."
+        }
+      ],
+      "examples": [
+        {
+          "command": "void print(int);\nvoid print(double);\nprint(5);\nprint(3.14);",
+          "description": "Tutorial 06 p. 11: overload selection by an int or double argument."
+        }
+      ],
+      "keywords": [
+        "overload",
+        "ambiguity",
+        "signature"
+      ],
+      "note": "Overloading has no single return value; inspect the selected overload's declaration."
+    },
+    {
+      "id": "cpp-default-arguments",
+      "name": "Default function arguments",
+      "category": "Functions",
+      "type": "concept",
+      "summary": "Omit trailing arguments whose defaults are declared in scope.",
+      "description": "A default expression is specified in a declaration, and omitted trailing arguments use the visible default at the call. Parameters after one with a default must also have defaults under the applicable declaration rules. Do not repeat a default in the matching definition. Defaults and overloads can interact to produce ambiguity.",
+      "syntax": "void print(int value, int base = 10);",
+      "options": [
+        {
+          "flag": "value",
+          "description": "Required integer argument."
+        },
+        {
+          "flag": "base",
+          "description": "Optional base; default in this declaration is 10."
+        }
+      ],
+      "examples": [
+        {
+          "command": "void print(int value, int base = 10);\nprint(7);   // base = 10\nprint(7, 8);",
+          "description": "Tutorial 06 pp. 12–13: decimal default and explicit base."
+        }
+      ],
+      "keywords": [
+        "default argument",
+        "trailing parameter"
+      ],
+      "note": "The illustrated function returns void; other functions return their declared type. The call-site default is an argument value, not a return value."
+    },
+    {
+      "id": "cpp-namespace",
+      "name": "namespace declaration",
+      "category": "Fundamentals",
+      "type": "keyword",
+      "summary": "Group declarations under a named scope.",
+      "description": "namespace NAME { ... } places names in that scope. Clients can refer to math::square without importing every member. A namespace itself has no return value; a called function returns what its declaration specifies.",
+      "syntax": "namespace math { int square(int n); }",
+      "examples": [
+        {
+          "command": "namespace math { int square(int n) { return n * n; } }\nint result = math::square(3);",
+          "description": "Tutorial 06 pp. 14–17: group a function and qualify its call."
+        }
+      ],
+      "keywords": [
+        "namespace",
+        "scope",
+        "qualification"
+      ],
+      "note": "The sample square returns int; a namespace declaration returns nothing."
+    },
+    {
+      "id": "cpp-scope-resolution",
+      "name": ":: scope resolution",
+      "category": "Fundamentals",
+      "type": "operator",
+      "summary": "Qualify a name by namespace or access global scope.",
+      "description": "NAME::item names a declaration in namespace NAME; ::item explicitly names an item in global scope. The result of an expression using the qualified item is the item's own type and value, not a special namespace return.",
+      "syntax": "std::cout;\nmath::square(3);\n::global_value;",
+      "examples": [
+        {
+          "command": "namespace math { int value = 3; }\nint number = math::value;",
+          "description": "Tutorial 06 pp. 14–16: read a name from a specified namespace."
+        }
+      ],
+      "keywords": [
+        "::",
+        "global namespace",
+        "qualified name"
+      ],
+      "note": ":: is a name qualifier, not a function; no independent return value."
+    },
+    {
+      "id": "cpp-using-declaration",
+      "name": "using NAME::item",
+      "category": "Fundamentals",
+      "type": "keyword",
+      "summary": "Make one name accessible without repeating its qualification.",
+      "description": "A using-declaration brings a selected name into lookup in its scope. It can be limited to a block; it does not copy an object or change the called function's return contract.",
+      "syntax": "using math::square;",
+      "examples": [
+        {
+          "command": "namespace math { int value = 3; }\nvoid f() { using math::value; int x = value; }",
+          "description": "Tutorial 06 p. 15: make one namespace member available within a function."
+        }
+      ],
+      "keywords": [
+        "using declaration",
+        "namespace",
+        "scope"
+      ],
+      "note": "No return value; the declaration affects name lookup."
+    },
+    {
+      "id": "cpp-using-directive",
+      "name": "using namespace NAME",
+      "category": "Fundamentals",
+      "type": "keyword",
+      "summary": "Allow unqualified lookup of members from a namespace.",
+      "description": "A using-directive affects name lookup in the scope where it appears; collisions can make later uses ambiguous. Prefer selected declarations or std:: qualification in headers and beginner examples.",
+      "syntax": "using namespace math;",
+      "examples": [
+        {
+          "command": "namespace math { int value = 3; }\nvoid f() { using namespace math; int x = value; }",
+          "description": "Tutorial 06 pp. 15–16: local using-directive, without affecting other functions."
+        }
+      ],
+      "keywords": [
+        "using namespace",
+        "ambiguity",
+        "std"
+      ],
+      "note": "No return value; this is a directive for name lookup."
+    },
+    {
+      "id": "cpp-cin",
+      "name": "std::cin and operator>>",
+      "category": "Input & Output",
+      "type": "concept",
+      "summary": "Extract formatted input from the standard input stream.",
+      "description": "#include <iostream> declares std::cin. The >> operation for an int parses input and returns the stream by reference, so reads can be chained or checked with if (std::cin >> n). Failed extraction sets a stream error state; do not use n as a newly read value when extraction fails.",
+      "syntax": "#include <iostream>\nstd::cin >> value;",
+      "options": [
+        {
+          "flag": "value",
+          "description": "Lvalue destination with a suitable extraction overload."
+        }
+      ],
+      "examples": [
+        {
+          "command": "#include <iostream>\nint n;\nif (std::cin >> n) { /* n was read */ }",
+          "description": "Tutorial 06 pp. 18–19: read an int and test input success."
+        }
+      ],
+      "keywords": [
+        "cin",
+        "iostream",
+        "input",
+        "failbit"
+      ],
+      "note": "For this extraction, operator>> returns std::istream&; stream state indicates failure or EOF. Not a numeric success count."
+    },
+    {
+      "id": "cpp-cout",
+      "name": "std::cout and operator<<",
+      "category": "Input & Output",
+      "type": "concept",
+      "summary": "Insert formatted output into the standard output stream.",
+      "description": "#include <iostream> declares std::cout. Operator<< inserts supported values and returns the stream by reference, permitting chaining. Stream failures are recorded in its state; insertion does not return a printf-style character count.",
+      "syntax": "#include <iostream>\nstd::cout << value << \"\\n\";",
+      "options": [
+        {
+          "flag": "value",
+          "description": "Value supported by an output insertion overload."
+        }
+      ],
+      "examples": [
+        {
+          "command": "#include <iostream>\nint value = 3;\nstd::cout << \"value: \" << value << \"\\n\";",
+          "description": "Tutorial 06 pp. 18–19: typed output without a format specifier."
+        }
+      ],
+      "keywords": [
+        "cout",
+        "iostream",
+        "output",
+        "operator<<"
+      ],
+      "note": "For these insertions, operator<< returns std::ostream&; inspect stream state if output failure matters."
+    },
+    {
+      "id": "cpp-cerr",
+      "name": "std::cerr",
+      "category": "Input & Output",
+      "type": "concept",
+      "summary": "Write diagnostics to the standard error stream.",
+      "description": "#include <iostream> declares std::cerr. Insertion has the same chaining pattern as std::cout but targets standard error. Using std::cerr does not terminate the program or return an exit status.",
+      "syntax": "#include <iostream>\nstd::cerr << \"error\\n\";",
+      "examples": [
+        {
+          "command": "#include <iostream>\nstd::cerr << \"Could not open input\\n\";",
+          "description": "Tutorial 06 p. 18: the standard error stream; p. 19 misspells cerr as crr."
+        }
+      ],
+      "keywords": [
+        "cerr",
+        "stderr",
+        "diagnostics"
+      ],
+      "note": "Insertion returns std::ostream&; std::cerr is an object and itself has no function return value."
+    },
+    {
+      "id": "cpp-endl",
+      "name": "std::endl",
+      "category": "Input & Output",
+      "type": "function",
+      "summary": "Insert a newline and flush the output stream.",
+      "description": "std::endl is a stream manipulator that writes a newline and flushes the stream. A plain \"\\n\" does not explicitly flush; use it for ordinary lines when immediate flushing is unnecessary.",
+      "syntax": "#include <iostream>\nstd::cout << std::endl;",
+      "examples": [
+        {
+          "command": "#include <iostream>\nstd::cout << \"ready\" << std::endl;",
+          "description": "Tutorial 06 pp. 2, 18–19: write a line and flush."
+        }
+      ],
+      "keywords": [
+        "endl",
+        "flush",
+        "newline"
+      ],
+      "note": "std::endl returns its std::basic_ostream& argument; insertion also yields the stream by reference. I/O failure is tracked in stream state."
+    },
+    {
+      "id": "cpp-standard-headers",
+      "name": "C++ standard headers and <cstdio>",
+      "category": "Standard Library",
+      "type": "concept",
+      "summary": "Include standard declarations with C++ header names.",
+      "description": "C++ standard library headers commonly omit .h, such as <iostream>. The corresponding C library wrapper <cstdio> provides C I/O names in std; older C headers are separately available for compatibility. Project headers may use .h or other chosen extensions; no extension is mandated.",
+      "syntax": "#include <iostream>\n#include <cstdio>\n#include \"car.h\"",
+      "examples": [
+        {
+          "command": "#include <cstdio>\n#include <iostream>\nstd::printf(\"hello\\n\");",
+          "description": "Tutorial 06 p. 3: standard C++ and C compatibility header spellings."
+        }
+      ],
+      "keywords": [
+        "headers",
+        "cstdio",
+        "iostream",
+        "include"
+      ],
+      "note": "Header inclusion has no return value; std::printf has the C printf character-count/negative-error contract."
+    }
+  ],
+  "topics": [
+    {
+      "id": "cpp-guide-inherited-c",
+      "type": "guide",
+      "name": "Reading inherited C entries in C++",
+      "category": "Fundamentals",
+      "summary": "C content is visible here with its original C99 semantics.",
+      "description": "Every entry with a c- ID is synchronized from the C library. It is reference material, not a claim that every C99 snippet is valid C++11.",
+      "sections": [
+        {
+          "title": "Language boundary",
+          "body": "C and C++ are distinct languages; code using implicit void* conversion, C99 VLAs, restrict, _Generic or C designated initializers may not compile under C++11.",
+          "items": []
+        },
+        {
+          "title": "Keep changes aligned",
+          "body": "The generated C++ data mirrors C records from the existing C library, and C++-only entries live in cpp-extra.json. The synchronization workflow runs after changes to either source.",
+          "items": []
+        },
+        {
+          "title": "When using an example",
+          "body": "For C++ code, prefer matching cpp- entries and check language and compiler-specific notes on inherited entries.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "/* C99 allows: int *p = malloc(sizeof *p);\n   C++11 instead requires an explicit conversion or uses new. */",
+          "description": "Distinguishes the languages without presenting a C-only example as valid C++11."
+        }
+      ],
+      "keywords": [
+        "C99",
+        "C++11",
+        "compatibility",
+        "inheritance"
+      ]
+    },
+    {
+      "id": "cpp-guide-first-steps",
+      "type": "guide",
+      "name": "First C++11 program and build",
+      "category": "Fundamentals",
+      "summary": "Compile C++ source and use the standard namespace deliberately.",
+      "description": "Tutorial 06 pp. 2–3 presents C++ file conventions, compilation, headers and a first stream example.",
+      "sections": [
+        {
+          "title": "Source and headers",
+          "body": "Use .cpp by convention and #include <iostream> for standard streams. User headers may be .h.",
+          "items": []
+        },
+        {
+          "title": "Driver",
+          "body": "Compile with g++ -std=c++11 -Wall and use g++ for the final link, so the usual C++ runtime libraries are linked.",
+          "items": []
+        },
+        {
+          "title": "Names",
+          "body": "std::cout qualifies cout in the C++ standard library namespace.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "#include <iostream>\nint main() { std::cout << \"Hello\\n\"; return 0; }",
+          "description": "Small source illustration with explicit std:: qualification; no execution claimed."
+        }
+      ],
+      "keywords": [
+        "g++",
+        "C++11",
+        "main",
+        "iostream"
+      ]
+    },
+    {
+      "id": "cpp-guide-memory",
+      "type": "guide",
+      "name": "C++ new and delete pairs",
+      "category": "Pointers & Memory",
+      "summary": "Match single-object and array allocations, and understand failure.",
+      "description": "Tutorial 06 pp. 4–5 contrasts new/delete with C allocation.",
+      "sections": [
+        {
+          "title": "One object",
+          "body": "new T(...) returns T* and delete p releases the matching object.",
+          "items": []
+        },
+        {
+          "title": "Array",
+          "body": "new T[n] returns T* and delete[] p releases the matching array. Initialization differs between new int[n] and new int[n]().",
+          "items": []
+        },
+        {
+          "title": "Failure",
+          "body": "Ordinary throwing new signals allocation failure by exception, usually std::bad_alloc, rather than returning NULL. This differs from malloc.",
+          "items": []
+        },
+        {
+          "title": "Never mix families",
+          "body": "Do not use free on a pointer from new, or delete on a pointer from malloc.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "int *one = new int(5);\ndelete one;\nint *many = new int[3]();\ndelete[] many;",
+          "description": "Two independent matching allocation/deallocation pairs."
+        }
+      ],
+      "keywords": [
+        "new",
+        "delete",
+        "bad_alloc",
+        "allocation"
+      ]
+    },
+    {
+      "id": "cpp-guide-references",
+      "type": "guide",
+      "name": "References, const and lifetime",
+      "category": "Pointers & Memory",
+      "summary": "Use aliases to pass or return existing objects.",
+      "description": "Tutorial 06 pp. 6–10 covers reference initialization, temporary binding, pass-by-reference and returns.",
+      "sections": [
+        {
+          "title": "Non-const lvalue reference",
+          "body": "T& must bind to a suitable lvalue; assignment changes that object and does not rebind the reference.",
+          "items": []
+        },
+        {
+          "title": "Const reference",
+          "body": "const T& can bind to a compatible temporary, often avoiding an expensive copy and preserving read-only access.",
+          "items": []
+        },
+        {
+          "title": "Return lifetime",
+          "body": "Returning T& from a function is safe only if the referred object remains alive. Do not return a reference to a local automatic variable.",
+          "items": []
+        },
+        {
+          "title": "Pointers differ",
+          "body": "Pointers can be null or reassigned; valid references refer to an object but may still dangle later.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "void add_one(int &x) { ++x; }\nint n = 2;\nadd_one(n);",
+          "description": "Caller-owned n is updated through an int& parameter."
+        }
+      ],
+      "keywords": [
+        "reference",
+        "const",
+        "temporary",
+        "lifetime"
+      ]
+    },
+    {
+      "id": "cpp-guide-overloads-defaults",
+      "type": "guide",
+      "name": "Overloads and default arguments",
+      "category": "Functions",
+      "summary": "Choose functions by arguments and omit trailing defaults.",
+      "description": "Tutorial 06 pp. 11–13 contrasts C function names with C++ overloads and shows default arguments.",
+      "sections": [
+        {
+          "title": "Overloads",
+          "body": "Distinct parameter signatures may share a name; return type alone does not distinguish overloads.",
+          "items": []
+        },
+        {
+          "title": "Defaults",
+          "body": "Visible default arguments supply omitted trailing arguments; specify a default once in the appropriate declaration.",
+          "items": []
+        },
+        {
+          "title": "Ambiguity",
+          "body": "A call for which overload resolution has no unique best candidate is ill-formed.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "void show(int);\nvoid show(double);\nvoid print(int value, int base = 10);",
+          "description": "Two overloads and one function with a trailing default value."
+        }
+      ],
+      "keywords": [
+        "overloading",
+        "default arguments",
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "cpp-guide-namespaces",
+      "type": "guide",
+      "name": "Namespaces and name lookup",
+      "category": "Fundamentals",
+      "summary": "Group names and qualify calls to avoid collisions.",
+      "description": "Tutorial 06 pp. 14–17 introduces namespace, scope resolution and two forms of using.",
+      "sections": [
+        {
+          "title": "Qualification",
+          "body": "math::sqrt refers to a member of math; ::f explicitly looks in global scope.",
+          "items": []
+        },
+        {
+          "title": "Selective using",
+          "body": "using math::sqrt introduces one selected declaration into lookup in the applicable scope.",
+          "items": []
+        },
+        {
+          "title": "Broad using",
+          "body": "using namespace math allows unqualified lookup and may create ambiguities; avoid placing it in public headers.",
+          "items": []
+        },
+        {
+          "title": "Standard namespace",
+          "body": "Standard iostream objects are named std::cin, std::cout and std::cerr.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "namespace math { int twice(int x) { return 2 * x; } }\nint n = math::twice(3);",
+          "description": "Use a qualified name without a broad using-directive."
+        }
+      ],
+      "keywords": [
+        "namespace",
+        "std",
+        "using",
+        "::"
+      ]
+    },
+    {
+      "id": "cpp-guide-iostream",
+      "type": "guide",
+      "name": "C++11 standard I/O streams",
+      "category": "Input & Output",
+      "summary": "Use typed extraction and insertion with stream-state checks.",
+      "description": "Tutorial 06 pp. 18–19 compares cin/cout/cerr with C FILE* functions.",
+      "sections": [
+        {
+          "title": "Input",
+          "body": "std::cin >> n returns an input stream reference; if (std::cin >> n) tests the stream state after extraction.",
+          "items": []
+        },
+        {
+          "title": "Output",
+          "body": "std::cout << n and std::cerr << message return output stream references for chaining, not a printf-style character count.",
+          "items": []
+        },
+        {
+          "title": "Newline and flush",
+          "body": "\"\\n\" writes a newline; std::endl adds a newline and explicitly flushes.",
+          "items": []
+        },
+        {
+          "title": "Slide corrections",
+          "body": "Tutorial 06 p. 19 spells std::cerr as crr and references an undeclared C-side ptr; those errors are not copied into examples.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "#include <iostream>\nint main() { int n; if (std::cin >> n) std::cout << n << \"\\n\"; else std::cerr << \"input error\\n\"; }",
+          "description": "A short C++11 input/output example with an extraction check."
+        }
+      ],
+      "keywords": [
+        "cin",
+        "cout",
+        "cerr",
+        "endl",
+        "iostream"
+      ]
+    }
+  ]
+}
