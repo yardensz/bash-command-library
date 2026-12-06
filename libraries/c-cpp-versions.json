@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "1.6.0",
+  "latestVersion": "1.7.0",
   "releases": [
+    {
+      "version": "1.7.0",
+      "date": "2026-12-06",
+      "title": "C fundamentals and practical syntax examples",
+      "summary": "Review the my_grep study topics; clarify common operators, arguments, pointers, allocation, headers, escapes and return values. Add SIZE_MAX, buffer and introductory dynamic programming references.",
+      "commandCount": 156,
+      "topicCount": 38,
+      "snapshot": "libraries/history/c-cpp/1.7.0.json"
+    },
     {
       "version": "1.6.0",
       "date": "2026-12-02",

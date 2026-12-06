@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "1.6.0",
-  "updatedAt": "2026-12-02",
+  "version": "1.7.0",
+  "updatedAt": "2026-12-06",
   "commands": [
     {
       "id": "c-c-program-structure",
@@ -75,12 +75,16 @@
       "category": "Fundamentals",
       "type": "keyword",
       "summary": "Define a macro or symbolic constant.",
-      "description": "Object-like macros substitute tokens before compilation; function-like macros also substitute arguments. Macro arguments can be evaluated more than once, so use functions for operations with side effects. Parenthesize macro parameters.",
+      "description": "Object-like macros substitute tokens before compilation; function-like macros also substitute arguments. Macro arguments can be evaluated more than once, so use functions for operations with side effects. Parenthesize macro parameters.\n\nA simple macro is a name replaced by tokens before compilation, not a variable. Do not put a trailing semicolon in a constant-like definition: it would become part of every replacement.",
       "syntax": "#define SIZE 8\n#define SQUARE(x) ((x) * (x))",
       "examples": [
         {
           "command": "#include <stdio.h>\n#define SIZE 8\n#define SQUARE(x) ((x) * (x))\nint main(void) {\n    printf(\"%d %d\\n\", SIZE, SQUARE(3));\n    return 0;\n}\n",
           "description": "Defines a constant-like macro and a guarded expression macro."
+        },
+        {
+          "command": "#define INITIAL_CAPACITY 128\nchar line[INITIAL_CAPACITY];",
+          "description": "Name a buffer capacity without introducing a variable."
         }
       ],
       "keywords": [
@@ -178,12 +182,16 @@
       "category": "Types & Variables",
       "type": "keyword",
       "summary": "Prevent modification through a declared object or access path.",
-      "description": "A const-qualified object cannot be modified through an lvalue of const-qualified type. For pointers, const can apply to the pointed-to object, the pointer itself, or both. const does not imply a compile-time integer constant in C.",
+      "description": "A const-qualified object cannot be modified through an lvalue of const-qualified type. For pointers, const can apply to the pointed-to object, the pointer itself, or both. const does not imply a compile-time integer constant in C.\n\nRead declarations carefully: const char *p means p may be redirected but the characters cannot be changed through p. char *const p means p cannot be redirected but the characters may be changed. A const parameter documents which data a function promises not to modify through that parameter.",
       "syntax": "const int x = 3;\nconst int *p = &x;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int x = 4;\n    const int *p = &x;\n    // *p = 5; // invalid: cannot modify through p\n    printf(\"%d\\n\", *p);\n    return 0;\n}\n",
           "description": "The value can be read through a pointer to const."
+        },
+        {
+          "command": "char text[] = \"abc\";\nconst char *p = text;\np = \"xyz\";         /* allowed: change the pointer */\n/* p[0] = 'X'; */   /* not allowed through p */",
+          "description": "A pointer to read-only characters, useful for input strings and patterns."
         }
       ],
       "keywords": [
@@ -443,12 +451,16 @@
       "category": "Types & Variables",
       "type": "type",
       "summary": "Request integer types with explicit widths when available.",
-      "description": "stdint.h defines types such as int32_t and uint64_t if those exact-width types are supported, plus guaranteed minimum-width types such as int_least32_t. inttypes.h provides PRI... macros for portable printf formats.",
+      "description": "stdint.h defines types such as int32_t and uint64_t if those exact-width types are supported, plus guaranteed minimum-width types such as int_least32_t. inttypes.h provides PRI... macros for portable printf formats.\n\nName: standard integer types. The header also provides integer-limit macros such as INT32_MAX (when int32_t exists) and SIZE_MAX (the maximum size_t value). Ordinary int is suitable when an exact width is not needed. Use uint_least32_t for at least 32 bits when exact width is unnecessary.",
       "syntax": "uint32_t word = 123U;",
       "examples": [
         {
           "command": "#include <stdint.h>\n#include <inttypes.h>\n#include <stdio.h>\nint main(void) {\n    uint_least32_t x = 123;\n    printf(\"%\" PRIuLEAST32 \"\\n\", x);\n    return 0;\n}\n",
           "description": "Uses a minimum-width integer and its matching print macro."
+        },
+        {
+          "command": "#include <stdint.h>\nuint_least32_t count = 10;\nsize_t limit = SIZE_MAX;  /* include <stddef.h> for size_t */",
+          "description": "An integer type of at least 32 bits and the size_t upper limit."
         }
       ],
       "keywords": [
@@ -580,7 +592,7 @@
       "category": "Arrays & Strings",
       "type": "concept",
       "summary": "Write characters, escape sequences, and null-terminated text.",
-      "description": "'A' is a character constant (type int in C), whereas \"A\" is an array of two char elements including '\\0'. Common escapes include '\\n', '\\t', '\\\\', and '\\\"'.\n\nA character literal uses single quotes ('A') and has type int in C, while a string literal uses double quotes (\"A\") and has type char[2] in C ('A' plus terminating '\\0'). In most expressions, a string-literal array is converted to a pointer to its first char, so fopen(\"a.txt\", \"r\") passes pointer values even though the source code contains quoted text. Do not confuse the pointer value (an address in RAM) with the path text (characters interpreted by the operating system).",
+      "description": "'A' is a character constant (type int in C), whereas \"A\" is an array of two char elements including '\\0'. Common escapes include '\\n', '\\t', '\\\\', and '\\\"'.\n\nA character literal uses single quotes ('A') and has type int in C, while a string literal uses double quotes (\"A\") and has type char[2] in C ('A' plus terminating '\\0'). In most expressions, a string-literal array is converted to a pointer to its first char, so fopen(\"a.txt\", \"r\") passes pointer values even though the source code contains quoted text. Do not confuse the pointer value (an address in RAM) with the path text (characters interpreted by the operating system).\n\nThe backslash introduces an escape sequence inside a character or string literal: \\n is one newline character, \\t is a tab, \\0 is a zero byte, \\\\ is a backslash, and \\\" is a double quote. A newline changes the line but does not terminate the C string.",
       "syntax": "'A'\n\"A\"\n\"line\\n\"",
       "examples": [
         {
@@ -594,6 +606,10 @@
         {
           "command": "char first = 'A';  /* one character */\nconst char *word = \"A\";  /* a string: A followed by \\0 */",
           "description": "Single quotes for a character, double quotes for text."
+        },
+        {
+          "command": "printf(\"A\\nB\\n\");       /* newline */\nprintf(\"A\\tB\\n\");       /* tab */\nprintf(\"C:\\\\tmp\\n\");   /* literal backslash */",
+          "description": "Short escape-sequence examples; printf is declared in <stdio.h>."
         }
       ],
       "keywords": [
@@ -640,6 +656,10 @@
           "command": "#include <stdio.h>\nint main(void) {\n    int a = 5, b = 2;\n    printf(\"%.1f %.1f %d\\n\", (double)a / b, (double)(a / b), (int)3.9);\n    return 0;\n}\n",
           "description": "Casting before division changes the calculation; casting afterward does not restore the lost fraction.",
           "output": "2.5 2.0 3"
+        },
+        {
+          "command": "int ch = fgetc(input);    /* <stdio.h>; input is an open FILE * */\nif (ch != EOF) {\n    char c = (char)ch;    /* after checking EOF; appropriate for text */\n    /* Use c here. */\n}",
+          "description": "A cast after checking the int returned by fgetc. For preserving arbitrary byte values, use unsigned char instead."
         }
       ],
       "keywords": [
@@ -684,6 +704,10 @@
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int a = 4, b = 5;\n    printf(\"%d %d\\n\", a < b, a == b);\n    return 0;\n}\n",
           "description": "Comparisons evaluate to 1 (true) or 0 (false)."
+        },
+        {
+          "command": "int a = 4, b = 5;\nint equal = (a == b);      /* 0 */\nint different = (a != b);  /* 1 */",
+          "description": "Equality and inequality return opposite truth values."
         }
       ],
       "keywords": [
@@ -706,6 +730,10 @@
           "command": "#include <stdio.h>\nint main(void) {\n    int a = 2, b = 4;\n    printf(\"%d %d %d\\n\", a && b, a || 0, !a);\n    return 0;\n}\n",
           "description": "Nonzero values count as true; all three results are 0 or 1.",
           "output": "1 1 0"
+        },
+        {
+          "command": "int x = 7;\nint inside = (x >= 0 && x <= 10);  /* 1 */\nint outside = (x < 0 || x > 10);   /* 0 */\nint opposite = !inside;           /* 0 */",
+          "description": "AND requires both conditions; OR requires at least one; NOT reverses the truth value."
         }
       ],
       "keywords": [
@@ -767,12 +795,16 @@
       "category": "Operators & Expressions",
       "type": "operator",
       "summary": "Increase or decrease a modifiable arithmetic value by one.",
-      "description": "Prefix ++i updates before producing the new value; postfix i++ produces the old value and updates the object. Both change the object; avoid unsequenced multiple modifications of the same variable.",
+      "description": "Prefix ++i updates before producing the new value; postfix i++ produces the old value and updates the object. Both change the object; avoid unsequenced multiple modifications of the same variable.\n\nAs standalone statements, i++ and ++i have the same effect; the distinction matters when the expression's value is used. The same rule applies to decrement.",
       "syntax": "++i; i++; --i; i--;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int i = 3;\n    int before = i++;\n    printf(\"%d %d\\n\", before, i);\n    return 0;\n}\n",
           "description": "Postfix returns the previous value while incrementing i."
+        },
+        {
+          "command": "int i = 3;\nint a = --i;  /* i = 2, a = 2 */\nint b = i--;  /* b = 2, i = 1 */",
+          "description": "Prefix and postfix decrement produce different expression values."
         }
       ],
       "keywords": [
@@ -788,12 +820,16 @@
       "category": "Operators & Expressions",
       "type": "operator",
       "summary": "Update a value using an arithmetic operation.",
-      "description": "a += b is similar to a = a + b, except the left operand is evaluated only once. Other compound assignments include &=, |=, ^=, <<=, and >>=.",
+      "description": "a += b is similar to a = a + b, except the left operand is evaluated only once. Other compound assignments include &=, |=, ^=, <<=, and >>=.\n\nFor ordinary int variables, x -= n subtracts n and stores the result in x. The left-hand expression is evaluated only once; the expression also produces the assigned value.",
       "syntax": "x += 2; x *= 3;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int x = 4;\n    x += 3;\n    printf(\"%d\\n\", x);\n    return 0;\n}\n",
           "description": "Updates x without repeating its name."
+        },
+        {
+          "command": "int remaining = 10;\nremaining -= 3;  /* 7 */\nremaining += 2;  /* 9 */",
+          "description": "Subtract or add an amount without repeating the variable name."
         }
       ],
       "keywords": [
@@ -806,12 +842,16 @@
       "category": "Operators & Expressions",
       "type": "operator",
       "summary": "Select one of two expressions based on a condition.",
-      "description": "The conditional operator evaluates only one of its second or third operands. It is an expression and can be used for short value selections; use if/else for more involved branches.",
+      "description": "The conditional operator evaluates only one of its second or third operands. It is an expression and can be used for short value selections; use if/else for more involved branches.\n\nThe operator is called the ternary conditional operator because it has three operands. The selected expression supplies a value, so it is especially convenient when initializing or assigning a variable.",
       "syntax": "condition ? when_true : when_false;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    int x = 9;\n    int result = x > 5 ? 1 : 0;\n    printf(\"%d\\n\", result);\n    return 0;\n}\n",
           "description": "Chooses the expression based on x > 5."
+        },
+        {
+          "command": "int x = 9;\nint result;\nif (x > 5) result = 1;\nelse result = 0;\n/* Equivalent value selection: */\nresult = (x > 5) ? 1 : 0;",
+          "description": "Compare if/else with the conditional expression."
         }
       ],
       "keywords": [
@@ -1119,12 +1159,16 @@
       "category": "Functions",
       "type": "keyword",
       "summary": "Finish a function and optionally supply its result.",
-      "description": "return expression ends the current function and returns a value that is converted to the function's return type. In a void function use return; or reach the closing brace. main returning 0 conventionally signals success.",
+      "description": "return expression ends the current function and returns a value that is converted to the function's return type. In a void function use return; or reach the closing brace. main returning 0 conventionally signals success.\n\nreturn exits the current function, not just a loop. A helper can return a useful result, while main returns a program exit status. By contrast, break exits only the nearest loop or switch.",
       "syntax": "return value;\nreturn;",
       "examples": [
         {
           "command": "#include <stdio.h>\n\nint main(void) {\n    puts(\"done\");\n    return 0;\n}\n",
           "description": "Returns successful status from main."
+        },
+        {
+          "command": "int is_positive(int x) {\n    if (x > 0) return 1;\n    return 0;\n}\n/* Inside another function: int answer = is_positive(5); */",
+          "description": "Return 1 or 0 from a helper; the caller receives that result."
         }
       ],
       "keywords": [
@@ -1432,13 +1476,17 @@
       "category": "Pointers & Memory",
       "type": "concept",
       "summary": "Store the address of another pointer.",
-      "description": "int **pp points to an int* variable. *pp is that pointer variable (an int*), and **pp is the int it points to. If int *p = &x and int **pp = &p, assigning **pp = 9 changes x; assigning *pp = &y changes p to point to y. Assigning pp = &q instead changes which pointer variable pp refers to, when q is another int* variable. Validate each indirection before dereferencing.",
+      "description": "int **pp points to an int* variable. *pp is that pointer variable (an int*), and **pp is the int it points to. If int *p = &x and int **pp = &p, assigning **pp = 9 changes x; assigning *pp = &y changes p to point to y. Assigning pp = &q instead changes which pointer variable pp refers to, when q is another int* variable. Validate each indirection before dereferencing.\n\nA char ** can point to a char * variable. Passing its address to a function allows that function to update the caller's pointer, rather than only its own local copy. This is useful for returning a buffer through a parameter, and char ** also appears in the declaration of argv.",
       "syntax": "int *p = &x;\nint **pp = &p;\n**pp = 9;  /* changes x */\n*pp = &y; /* changes p */",
       "examples": [
         {
           "command": "#include <stdio.h>\nint main(void) {\n    int x = 5, y = 8;\n    int *p = &x;\n    int **pp = &p;\n    **pp = 9;\n    *pp = &y;\n    printf(\"%d %d\\n\", x, *p);\n    return 0;\n}\n",
           "description": "Two dereferences modify x; assigning through one dereference redirects p.",
           "output": "9 8"
+        },
+        {
+          "command": "void clear_pointer(char **p) {\n    *p = NULL;   /* <stddef.h> */\n}\n/* Inside a function: */\nchar text[] = \"abc\";\nchar *s = text;\nclear_pointer(&s);  /* s is now NULL */",
+          "description": "Passing a pointer's address allows the callee to change the caller's pointer. Clearing a pointer does not free allocated storage."
         }
       ],
       "keywords": [
@@ -1478,12 +1526,16 @@
       "category": "Pointers & Memory",
       "type": "function",
       "summary": "Allocate uninitialized dynamic storage.",
-      "description": "malloc(size) obtains size bytes of suitably aligned storage, or returns NULL on failure. The bytes are uninitialized; initialize before reading them. Release the storage with free exactly once when no longer needed.",
+      "description": "malloc(size) obtains size bytes of suitably aligned storage, or returns NULL on failure. The bytes are uninitialized; initialize before reading them. Release the storage with free exactly once when no longer needed.\n\nName: memory allocation. Header: <stdlib.h>. The argument is a number of bytes, not a number of elements. In C, the returned void * converts implicitly to an object pointer. For a small array with a fixed, known lifetime and size, an ordinary local array is often simpler.",
       "syntax": "void *malloc(size_t size);",
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = malloc(4 * sizeof *p);\n    if (!p) return 1;\n    for (int i = 0; i < 4; ++i) p[i] = i * 10;\n    printf(\"%d\\n\", p[3]);\n    free(p);\n    return 0;\n}\n",
           "description": "Allocates and fills four integers."
+        },
+        {
+          "command": "int *p = malloc(sizeof *p);  /* <stdlib.h> */\nif (p == NULL) return 1;     /* inside main */\n*p = 7;\nfree(p);",
+          "description": "Allocate a single int, check the result, use it, and release it."
         }
       ],
       "keywords": [
@@ -1862,12 +1914,16 @@
       "category": "Arrays & Strings",
       "type": "concept",
       "summary": "Represent text as a sequence of char ending in a null byte.",
-      "description": "C strings require space for the terminating '\\0'. strlen counts characters before the terminator, not buffer capacity. Functions that expect strings need a valid null terminator within accessible storage.",
+      "description": "C strings require space for the terminating '\\0'. strlen counts characters before the terminator, not buffer capacity. Functions that expect strings need a valid null terminator within accessible storage.\n\nDo not confuse '\\0' (a zero-valued character, NUL), '0' (the digit character), and NULL (a null pointer constant). A null byte marks the end of a C string; a newline '\\n' does not. A buffer can have unused storage after its terminator.",
       "syntax": "char word[] = \"cat\";",
       "examples": [
         {
           "command": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char word[] = \"cat\";\n    printf(\"%zu %zu\\n\", strlen(word), sizeof word);\n    return 0;\n}\n",
           "description": "The array holds four bytes while the string length is three."
+        },
+        {
+          "command": "char word[4] = {'c', 'a', 't', '\\0'};\nchar digit = '0';\nchar *missing = NULL;  /* <stddef.h> */",
+          "description": "A string terminator, a printable digit, and a null pointer are different concepts."
         }
       ],
       "keywords": [
@@ -3774,7 +3830,7 @@
       "category": "Fundamentals",
       "type": "concept",
       "summary": "Receive command-line arguments in a hosted program.",
-      "description": "int main(int argc, char *argv[]) receives a count and an array of argument strings. On usual command-line launches argv[0] is the program name, argv[1] the first argument, and argc includes the program name. Check argc before accessing argv[1]; absent arguments do not imply an empty argv[1]. argv[argc] is NULL. Filenames and relative or absolute paths are ordinary strings, not file handles.\n\nargv[1] is a char* pointing to the first character of the FIRST user-supplied argument (argv[0] is the program invocation name). In a parameter declaration char *argv[] is adjusted to char **argv. A valid argv[1] can be passed to fopen because both are pointers to null-terminated text; FILE* is the RETURN type from fopen, not the type of argv[1]. For a program accepting exactly two arguments, those are argv[1] and argv[2] (argc == 3). A dash is just a string until your program interprets it.",
+      "description": "int main(int argc, char *argv[]) receives a count and an array of argument strings. On usual command-line launches argv[0] is the program name, argv[1] the first argument, and argc includes the program name. Check argc before accessing argv[1]; absent arguments do not imply an empty argv[1]. argv[argc] is NULL. Filenames and relative or absolute paths are ordinary strings, not file handles.\n\nargv[1] is a char* pointing to the first character of the FIRST user-supplied argument (argv[0] is the program invocation name). In a parameter declaration char *argv[] is adjusted to char **argv. A valid argv[1] can be passed to fopen because both are pointers to null-terminated text; FILE* is the RETURN type from fopen, not the type of argv[1]. For a program accepting exactly two arguments, those are argv[1] and argv[2] (argc == 3). A dash is just a string until your program interprets it.\n\nConventional names: argc means argument count and argv means argument vector (a sequence of argument strings). The shell normally removes quoting syntax before passing the arguments; a quoted pattern containing spaces is one argument. For strings, inspect characters or use an appropriate string comparison function rather than comparing addresses.",
       "syntax": "int main(int argc, char *argv[])",
       "examples": [
         {
@@ -3788,6 +3844,10 @@
         {
           "command": "if (strcmp(argv[1], \"-\") == 0) input = stdin;",
           "description": "Pass a string pointer to strcmp to detect the special dash argument."
+        },
+        {
+          "command": "/* Run: ./my_grep input.txt '^a.*b$' */\n/* argc == 3 */\n/* argv[0]: ./my_grep */\n/* argv[1]: input.txt */\n/* argv[2]: ^a.*b$ */",
+          "description": "A file name and a quoted regular expression arrive as two user arguments."
         }
       ],
       "keywords": [
@@ -4157,6 +4217,56 @@
         "shared object"
       ],
       "note": "The illustrative function returns int; the export macro itself has no return value. GCC ELF-specific, not ISO C."
+    },
+    {
+      "id": "c-size-max",
+      "name": "SIZE_MAX",
+      "category": "Types & Variables",
+      "type": "concept",
+      "summary": "Maximum value representable by size_t.",
+      "description": "SIZE_MAX is a C99 macro provided by <stdint.h>. It represents the greatest possible size_t value, not the amount of free RAM or the maximum allocation that will actually succeed. It is mainly useful when checking size arithmetic before allocation. Ordinary small fixed-size arrays generally do not require a SIZE_MAX check.",
+      "syntax": "#include <stdint.h>\nif (count > SIZE_MAX / sizeof *p) { /* error */ }",
+      "examples": [
+        {
+          "command": "#include <stdint.h>\n#include <stdio.h>\nprintf(\"%zu\\n\", (size_t)SIZE_MAX);  /* inside a function */",
+          "description": "Print the implementation's size_t maximum; %zu is the C99 format for size_t."
+        }
+      ],
+      "keywords": [
+        "size_t",
+        "SIZE_MAX",
+        "overflow",
+        "stdint.h",
+        "allocation limit"
+      ]
+    },
+    {
+      "id": "c-buffer",
+      "name": "Buffer",
+      "category": "Pointers & Memory",
+      "type": "concept",
+      "summary": "Temporary storage for data being read, processed or written.",
+      "description": "A buffer is a region of memory used to hold data temporarily. In C it can be an ordinary array or dynamically allocated storage; it is not a special type or function. A character buffer used as a C string needs room for the terminating '\\0'. Keep track of capacity (available space) and length (data currently stored). Standard I/O streams may also maintain their own internal buffers, which are separate from arrays in your code.",
+      "syntax": "char buffer[128];",
+      "examples": [
+        {
+          "command": "char buffer[16];\nif (fgets(buffer, sizeof buffer, stdin) != NULL) {\n    printf(\"%s\", buffer);\n}",
+          "description": "Read at most 15 characters into a 16-byte array, retaining a newline if it fits; <stdio.h>."
+        },
+        {
+          "command": "char buffer[4] = \"cat\";\n/* capacity: 4 bytes; string length: 3 */",
+          "description": "A buffer may store a null-terminated string."
+        }
+      ],
+      "keywords": [
+        "buffer",
+        "capacity",
+        "length",
+        "temporary storage",
+        "array",
+        "buffering",
+        "fgets"
+      ]
     }
   ],
   "topics": [
@@ -4610,6 +4720,11 @@
       "description": "Dynamic storage uses malloc/calloc/realloc and must be released with free. Track which code owns each allocation and how long references stay valid.",
       "sections": [
         {
+          "title": "When dynamic allocation is useful",
+          "body": "A fixed-size local array is often simpler when the required capacity is small and known. Use dynamic allocation when the size is determined at run time, may grow, or the data must outlive the block that creates it. Dynamic allocation and dynamic programming are unrelated concepts.",
+          "items": []
+        },
+        {
           "title": "Allocate safely",
           "body": "Use malloc(count * sizeof *p), check against NULL, and protect multiplication from overflow for untrusted counts.",
           "items": []
@@ -4639,6 +4754,10 @@
         {
           "command": "#include <stdlib.h>\n#include <stdio.h>\nint main(void) {\n    size_t count = 3;\n    int *a = malloc(count * sizeof *a);\n    if (!a) return 1;\n    for (size_t i = 0; i < count; ++i) a[i] = (int)i;\n    printf(\"%d\\n\", a[2]);\n    free(a);\n    return 0;\n}\n",
           "description": "Allocates, initializes, uses, and releases a dynamic array."
+        },
+        {
+          "command": "int fixed[10];          /* fixed-size local array */\nint *data = malloc(n * sizeof *data); /* runtime n; <stdlib.h> */\nif (data == NULL) return 1;           /* inside main */\n/* Use data[0] through data[n-1]; n is positive and size checked. */\nfree(data);",
+          "description": "Choose the simplest storage model that satisfies the actual requirements."
         }
       ],
       "keywords": [
@@ -5151,12 +5270,12 @@
       "sections": [
         {
           "title": "stdio.h",
-          "body": "printf, scanf, fgets, FILE, fopen, fclose, EOF.",
+          "body": "Standard input/output (stdio). Declares FILE, stdin, stdout, stderr, printf, scanf, fgets, fgetc, fopen, fclose, fread, fwrite, fflush, feof and ferror; defines EOF. Use it for terminal and file I/O.",
           "items": []
         },
         {
           "title": "stdlib.h",
-          "body": "malloc, calloc, realloc, free, qsort, bsearch, strtol, exit.",
+          "body": "Standard library (stdlib). Declares malloc, calloc, realloc, free (memory); strtol, strtod (conversion); qsort, bsearch (sorting and search); exit (termination). Defines EXIT_SUCCESS and EXIT_FAILURE. It is not a substitute for all other standard headers.",
           "items": []
         },
         {
@@ -5165,8 +5284,13 @@
           "items": []
         },
         {
-          "title": "stddef.h / stdint.h",
-          "body": "size_t, ptrdiff_t, offsetof, NULL; fixed-width or minimum-width integer types.",
+          "title": "stddef.h",
+          "body": "Common definitions: size_t, ptrdiff_t, offsetof and NULL. Include the header that declares the interface you actually use.",
+          "items": []
+        },
+        {
+          "title": "stdint.h",
+          "body": "Standard integer types and limits. C99 defines minimum-width integer types and optional exact-width types such as int32_t; it also defines SIZE_MAX and relevant integer limit macros. Use this header when an integer width or a specific limit matters.",
           "items": []
         },
         {
@@ -5189,6 +5313,10 @@
         {
           "command": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    char *p = malloc(6);\n    if (!p) return 1;\n    strcpy(p, \"hello\");\n    printf(\"%zu\\n\", strlen(p));\n    free(p);\n    return 0;\n}\n",
           "description": "Combines declarations from three relevant headers."
+        },
+        {
+          "command": "#include <stdio.h>   /* printf */\n#include <stdlib.h>  /* malloc, free */\n#include <stdint.h>  /* uint_least32_t, SIZE_MAX */",
+          "description": "Select headers by the interfaces your code uses, not by copying a long generic include list."
         }
       ],
       "keywords": [
@@ -6037,6 +6165,46 @@
         "collision",
         "chaining",
         "lookup"
+      ]
+    },
+    {
+      "id": "c-guide-dynamic-programming",
+      "name": "Dynamic programming (DP)",
+      "category": "Fundamentals",
+      "type": "guide",
+      "summary": "Reuse results of overlapping subproblems instead of recalculating them.",
+      "description": "Dynamic programming is a general algorithmic technique, not a C keyword, library or synonym for dynamic memory allocation. It can use fixed-size arrays. It is useful when a problem can be expressed as smaller, overlapping subproblems whose answers can be reused. Prefer simpler direct or recursive code when it already meets the task's needs.",
+      "sections": [
+        {
+          "title": "Two common approaches",
+          "body": "Memoization (top-down): use recursion and save answers when first computed. Tabulation (bottom-up): compute answers in dependency order and store them in a table.",
+          "items": []
+        },
+        {
+          "title": "Small example: Fibonacci numbers",
+          "body": "Each Fibonacci value after the first two is the sum of the previous two. A table avoids repeated computation. This is an illustration of DP, not necessarily the simplest way to compute Fibonacci.",
+          "items": []
+        },
+        {
+          "title": "When not to use DP",
+          "body": "If subproblems do not overlap, the input is small, or a simpler solution already meets requirements, DP may add unnecessary complexity. It is unrelated to malloc or realloc.",
+          "items": []
+        }
+      ],
+      "examples": [
+        {
+          "command": "int f[6] = {0, 1};\nfor (int i = 2; i < 6; ++i) {\n    f[i] = f[i - 1] + f[i - 2];\n}\n/* f[5] is 5 */",
+          "description": "A bottom-up table reuses earlier values without allocating memory dynamically."
+        }
+      ],
+      "keywords": [
+        "dynamic programming",
+        "DP",
+        "memoization",
+        "tabulation",
+        "subproblems",
+        "algorithm",
+        "Fibonacci"
       ]
     }
   ]
