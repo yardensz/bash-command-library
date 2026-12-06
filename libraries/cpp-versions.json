@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "1.0.0",
+  "latestVersion": "1.0.1",
   "releases": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-06",
+      "title": "Synchronize C and C++ reference",
+      "summary": "Mirror the C library as labeled C material and retain C++-only entries. C++ compatibility requires checking the item-specific rules.",
+      "commandCount": 176,
+      "topicCount": 45,
+      "snapshot": "libraries/history/cpp/1.0.1.json"
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-02",
