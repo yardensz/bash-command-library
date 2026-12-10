@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updatedAt": "2026-12-10",
   "commands": [
     {
@@ -62,7 +62,7 @@
     },
     {
       "id": "u-21b7",
-      "name": "Clockwise Top",
+      "name": "Clockwise Top Semicircle Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↷ · Clockwise Top.",
@@ -447,7 +447,7 @@
     },
     {
       "id": "u-2190",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "← · Left Arrow.",
@@ -485,7 +485,7 @@
     },
     {
       "id": "u-219a",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow With Stroke",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↚ · Left Arrow.",
@@ -522,7 +522,7 @@
     },
     {
       "id": "u-21a2",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow With Tail",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↢ · Left Arrow.",
@@ -559,7 +559,7 @@
     },
     {
       "id": "u-21a4",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow From Bar",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↤ · Left Arrow.",
@@ -597,7 +597,7 @@
     },
     {
       "id": "u-21a9",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow With Hook",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↩ · Left Arrow.",
@@ -634,7 +634,7 @@
     },
     {
       "id": "u-21ab",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow With Loop",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↫ · Left Arrow.",
@@ -671,7 +671,7 @@
     },
     {
       "id": "u-21c6",
-      "name": "Left Arrow",
+      "name": "Leftwards Arrow Over Rightwards Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇆ · Left Arrow.",
@@ -753,7 +753,7 @@
     },
     {
       "id": "u-21cd",
-      "name": "Left Double",
+      "name": "Leftwards Double Arrow With Stroke",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇍ · Left Double.",
@@ -795,7 +795,7 @@
     },
     {
       "id": "u-21d0",
-      "name": "Left Double",
+      "name": "Leftwards Double Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇐ · Left Double.",
@@ -837,7 +837,7 @@
     },
     {
       "id": "u-21bc",
-      "name": "Left Harpoon",
+      "name": "Leftwards Harpoon With Barb Upwards",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↼ · Left Harpoon.",
@@ -881,7 +881,7 @@
     },
     {
       "id": "u-21bd",
-      "name": "Left Harpoon",
+      "name": "Leftwards Harpoon With Barb Downwards",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↽ · Left Harpoon.",
@@ -925,7 +925,7 @@
     },
     {
       "id": "u-21cb",
-      "name": "Left Harpoon",
+      "name": "Leftwards Harpoon Over Rightwards Harpoon",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇋ · Left Harpoon.",
@@ -1188,7 +1188,7 @@
     },
     {
       "id": "u-219e",
-      "name": "Left Two-",
+      "name": "Leftwards Two Headed Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↞ · Left Two-.",
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "u-2194",
-      "name": "Left-right",
+      "name": "Left Right Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↔ · Left-right.",
@@ -1312,7 +1312,7 @@
     },
     {
       "id": "u-21ad",
-      "name": "Left-Right",
+      "name": "Left Right Wave Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↭ · Left-Right.",
@@ -1361,7 +1361,7 @@
     },
     {
       "id": "u-21ae",
-      "name": "Left-Right",
+      "name": "Left Right Arrow With Stroke",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↮ · Left-Right.",
@@ -1410,7 +1410,7 @@
     },
     {
       "id": "u-27f5",
-      "name": "Long Left",
+      "name": "Long Leftwards Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟵ · Long Left.",
@@ -1447,7 +1447,7 @@
     },
     {
       "id": "u-27f8",
-      "name": "Long Left",
+      "name": "Long Leftwards Double Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟸ · Long Left.",
@@ -1489,7 +1489,7 @@
     },
     {
       "id": "u-27fb",
-      "name": "Long Left",
+      "name": "Long Leftwards Arrow From Bar",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟻ · Long Left.",
@@ -1527,7 +1527,7 @@
     },
     {
       "id": "u-27f7",
-      "name": "Long Left-",
+      "name": "Long Left Right Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟷ · Long Left-.",
@@ -1576,7 +1576,7 @@
     },
     {
       "id": "u-27fa",
-      "name": "Long Left-",
+      "name": "Long Left Right Double Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟺ · Long Left-.",
@@ -1630,7 +1630,7 @@
     },
     {
       "id": "u-27f6",
-      "name": "Long Right",
+      "name": "Long Rightwards Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟶ · Long Right.",
@@ -1667,7 +1667,7 @@
     },
     {
       "id": "u-27f9",
-      "name": "Long Right",
+      "name": "Long Rightwards Double Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟹ · Long Right.",
@@ -1709,7 +1709,7 @@
     },
     {
       "id": "u-27fc",
-      "name": "Long Right",
+      "name": "Long Rightwards Arrow From Bar",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⟼ · Long Right.",
@@ -1908,7 +1908,7 @@
     },
     {
       "id": "u-219b",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow With Stroke",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↛ · Right Arrow.",
@@ -1945,7 +1945,7 @@
     },
     {
       "id": "u-21a3",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow With Tail",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↣ · Right Arrow.",
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "u-21a6",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow From Bar",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↦ · Right Arrow.",
@@ -2020,7 +2020,7 @@
     },
     {
       "id": "u-21aa",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow With Hook",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↪ · Right Arrow.",
@@ -2057,7 +2057,7 @@
     },
     {
       "id": "u-21ac",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow With Loop",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↬ · Right Arrow.",
@@ -2094,7 +2094,7 @@
     },
     {
       "id": "u-21c4",
-      "name": "Right Arrow",
+      "name": "Rightwards Arrow Over Leftwards Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇄ · Right Arrow.",
@@ -2292,7 +2292,7 @@
     },
     {
       "id": "u-21a0",
-      "name": "Right Two-",
+      "name": "Rightwards Two Headed Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↠ · Right Two-.",
@@ -2630,7 +2630,7 @@
     },
     {
       "id": "u-2195",
-      "name": "Up-Down",
+      "name": "Up Down Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↕ · Up-Down.",
@@ -2671,7 +2671,7 @@
     },
     {
       "id": "u-21d5",
-      "name": "Up-Down",
+      "name": "Up Down Double Arrow",
       "category": "Arrows",
       "type": "symbol",
       "summary": "⇕ · Up-Down.",
@@ -2717,7 +2717,7 @@
     },
     {
       "id": "u-21b0",
-      "name": "Upward Arrow",
+      "name": "Upwards Arrow With Tip Leftwards",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↰ · Upward Arrow.",
@@ -2760,7 +2760,7 @@
     },
     {
       "id": "u-21b1",
-      "name": "Upward Arrow",
+      "name": "Upwards Arrow With Tip Rightwards",
       "category": "Arrows",
       "type": "symbol",
       "summary": "↱ · Upward Arrow.",
@@ -3193,7 +3193,7 @@
     },
     {
       "id": "u-0395",
-      "name": "Epsilon",
+      "name": "Greek Capital Letter Epsilon",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "Ε · Epsilon.",
@@ -3226,7 +3226,7 @@
     },
     {
       "id": "u-03b5",
-      "name": "Epsilon",
+      "name": "Greek Small Letter Epsilon",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ε · Epsilon.",
@@ -5002,7 +5002,7 @@
     },
     {
       "id": "u-006a",
-      "name": "Latin small",
+      "name": "Latin Small Letter J",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "j · Latin small.",
@@ -5029,7 +5029,7 @@
     },
     {
       "id": "u-00f0",
-      "name": "Latin small",
+      "name": "Latin Small Letter Eth",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ð · Latin small.",
@@ -5057,7 +5057,7 @@
     },
     {
       "id": "u-0131",
-      "name": "Latin small",
+      "name": "Latin Small Letter Dotless I",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ı · Latin small.",
@@ -5088,7 +5088,7 @@
     },
     {
       "id": "u-039f",
-      "name": "Omicron",
+      "name": "Greek Capital Letter Omicron",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "Ο · Omicron.",
@@ -5121,7 +5121,7 @@
     },
     {
       "id": "u-03bf",
-      "name": "Omicron",
+      "name": "Greek Small Letter Omicron",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ο · Omicron.",
@@ -5658,7 +5658,7 @@
     },
     {
       "id": "u-03a5",
-      "name": "Upsilon",
+      "name": "Greek Capital Letter Upsilon",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "Υ · Upsilon.",
@@ -5691,7 +5691,7 @@
     },
     {
       "id": "u-03c5",
-      "name": "Upsilon",
+      "name": "Greek Small Letter Upsilon",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "υ · Upsilon.",
@@ -5724,7 +5724,7 @@
     },
     {
       "id": "u-03c2",
-      "name": "Variant",
+      "name": "Greek Small Letter Final Sigma",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ς · Variant.",
@@ -5757,7 +5757,7 @@
     },
     {
       "id": "u-03f5",
-      "name": "Variant",
+      "name": "Greek Lunate Epsilon Symbol",
       "category": "Greek & Letters",
       "type": "symbol",
       "summary": "ϵ · Variant.",
@@ -6116,7 +6116,11 @@
         "דל",
         "נגזרת רגילה"
       ],
-      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: proposed extension; UnicodeMath fraction syntax from afsfasfsdfasfafs.pdf p. 1"
+      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: proposed extension; UnicodeMath fraction syntax from afsfasfsdfasfafs.pdf p. 1",
+      "preferredSearches": [
+        "derivative",
+        "נגזרת"
+      ]
     },
     {
       "id": "u-222c",
@@ -6290,7 +6294,7 @@
     },
     {
       "id": "u-2a00",
-      "name": "N-ary Circled",
+      "name": "N-Ary Circled Dot Operator",
       "category": "Calculus",
       "type": "symbol",
       "summary": "⨀ · N-ary Circled.",
@@ -6318,7 +6322,7 @@
     },
     {
       "id": "u-2a02",
-      "name": "N-ary Circled",
+      "name": "N-Ary Circled Times Operator",
       "category": "Calculus",
       "type": "symbol",
       "summary": "⨂ · N-ary Circled.",
@@ -6455,7 +6459,7 @@
     },
     {
       "id": "u-2a04",
-      "name": "N-ary Union",
+      "name": "N-Ary Union Operator With Plus",
       "category": "Calculus",
       "type": "symbol",
       "summary": "⨄ · N-ary Union.",
@@ -6569,7 +6573,11 @@
         "גזירות",
         "דל"
       ],
-      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: proposed extension; \\partial: afsdfsffsfafas.pdf p. 1, fraction: afsfasfsdfasfafs.pdf p. 1"
+      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: proposed extension; \\partial: afsdfsffsfafas.pdf p. 1, fraction: afsfasfsdfasfafs.pdf p. 1",
+      "preferredSearches": [
+        "partial derivative",
+        "נגזרת חלקית"
+      ]
     },
     {
       "id": "u-2202",
@@ -7377,9 +7385,24 @@
         "חזקה",
         "מעריך",
         "עילי",
-        "למעלה"
+        "למעלה",
+        "power of x",
+        "power notation",
+        "exponentiation",
+        "raise to a power",
+        "raising to a power",
+        "העלאה בחזקה",
+        "חזקות"
       ],
-      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: EquationEditor.pdf, p. 2, §5"
+      "note": "UnicodeMath input. The visual example is plain text; the formatted Word equation is created by Word. Source: EquationEditor.pdf, p. 2, §5",
+      "preferredSearches": [
+        "power",
+        "powers",
+        "exponent",
+        "exponents",
+        "חזקה",
+        "חזקות"
+      ]
     },
     {
       "id": "vector-accent",
@@ -8098,7 +8121,7 @@
     },
     {
       "id": "u-2287",
-      "name": "Superset of",
+      "name": "Superset Of Or Equal To",
       "category": "Sets & Logic",
       "type": "symbol",
       "summary": "⊇ · Superset of.",
@@ -8129,7 +8152,7 @@
     },
     {
       "id": "u-228b",
-      "name": "Superset Of",
+      "name": "Superset Of With Not Equal To",
       "category": "Sets & Logic",
       "type": "symbol",
       "summary": "⊋ · Superset Of.",
@@ -8248,7 +8271,7 @@
     },
     {
       "id": "u-224d",
-      "name": "Approximatel",
+      "name": "Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≍ · Approximatel.",
@@ -8308,7 +8331,7 @@
     },
     {
       "id": "u-2243",
-      "name": "Asymptoticall",
+      "name": "Asymptotically Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≃ · Asymptoticall.",
@@ -8394,7 +8417,7 @@
     },
     {
       "id": "u-22b3",
-      "name": "Contains as",
+      "name": "Contains As Normal Subgroup",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊳ · Contains as.",
@@ -8422,7 +8445,7 @@
     },
     {
       "id": "u-22b5",
-      "name": "Contains as",
+      "name": "Contains As Normal Subgroup Or Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊵ · Contains as.",
@@ -8509,7 +8532,7 @@
     },
     {
       "id": "u-2280",
-      "name": "Does Not",
+      "name": "Does Not Precede",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊀ · Does Not.",
@@ -8537,7 +8560,7 @@
     },
     {
       "id": "u-2281",
-      "name": "Does Not",
+      "name": "Does Not Succeed",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊁ · Does Not.",
@@ -8565,7 +8588,7 @@
     },
     {
       "id": "u-22a3",
-      "name": "Does Not",
+      "name": "Left Tack",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊣ · Does Not.",
@@ -8593,7 +8616,7 @@
     },
     {
       "id": "u-22ac",
-      "name": "Does Not",
+      "name": "Does Not Prove",
       "category": "Relations",
       "type": "symbol",
       "summary": "⊬ · Does Not.",
@@ -8621,7 +8644,7 @@
     },
     {
       "id": "u-22e0",
-      "name": "Does Not",
+      "name": "Does Not Precede Or Equal",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋠ · Does Not.",
@@ -8651,7 +8674,7 @@
     },
     {
       "id": "u-22e1",
-      "name": "Does Not",
+      "name": "Does Not Succeed Or Equal",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋡ · Does Not.",
@@ -8681,7 +8704,7 @@
     },
     {
       "id": "u-22eb",
-      "name": "Does Not",
+      "name": "Does Not Contain As Normal Subgroup",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋫ · Does Not.",
@@ -8708,7 +8731,7 @@
     },
     {
       "id": "u-22ed",
-      "name": "Does Not",
+      "name": "Does Not Contain As Normal Subgroup Or Equal",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋭ · Does Not.",
@@ -8940,7 +8963,7 @@
     },
     {
       "id": "u-224e",
-      "name": "Geometrically",
+      "name": "Geometrically Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≎ · Geometrically.",
@@ -8968,7 +8991,7 @@
     },
     {
       "id": "u-2251",
-      "name": "Geometrically",
+      "name": "Geometrically Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≑ · Geometrically.",
@@ -8998,7 +9021,7 @@
     },
     {
       "id": "u-2267",
-      "name": "Greater than",
+      "name": "Greater-Than Over Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≧ · Greater than.",
@@ -9030,7 +9053,7 @@
     },
     {
       "id": "u-2273",
-      "name": "Greater than",
+      "name": "Greater-Than Or Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≳ · Greater than.",
@@ -9060,7 +9083,7 @@
     },
     {
       "id": "u-2277",
-      "name": "Greater than",
+      "name": "Greater-Than Or Less-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "≷ · Greater than.",
@@ -9092,7 +9115,7 @@
     },
     {
       "id": "u-22d7",
-      "name": "Greater than",
+      "name": "Greater-Than With Dot",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋗ · Greater than.",
@@ -9123,7 +9146,7 @@
     },
     {
       "id": "u-22db",
-      "name": "Greater than",
+      "name": "Greater-Than Equal To Or Less-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋛ · Greater than.",
@@ -9157,7 +9180,7 @@
     },
     {
       "id": "u-2269",
-      "name": "Greater-Than",
+      "name": "Greater-Than But Not Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≩ · Greater-Than.",
@@ -9190,7 +9213,7 @@
     },
     {
       "id": "u-22e7",
-      "name": "Greater-Than",
+      "name": "Greater-Than But Not Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋧ · Greater-Than.",
@@ -9316,7 +9339,7 @@
     },
     {
       "id": "u-2268",
-      "name": "Less-Than But",
+      "name": "Less-Than But Not Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≨ · Less-Than But.",
@@ -9349,7 +9372,7 @@
     },
     {
       "id": "u-22e6",
-      "name": "Less-Than But",
+      "name": "Less-Than But Not Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋦ · Less-Than But.",
@@ -9731,7 +9754,7 @@
     },
     {
       "id": "u-226f",
-      "name": "Not greater",
+      "name": "Not Greater-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "≯ · Not greater.",
@@ -9763,7 +9786,7 @@
     },
     {
       "id": "u-2271",
-      "name": "Not greater",
+      "name": "Neither Greater-Than Nor Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≱ · Not greater.",
@@ -9825,7 +9848,7 @@
     },
     {
       "id": "u-226e",
-      "name": "Not less than",
+      "name": "Not Less-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "≮ · Not less than.",
@@ -9857,7 +9880,7 @@
     },
     {
       "id": "u-2270",
-      "name": "Not less than",
+      "name": "Neither Less-Than Nor Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≰ · Not less than.",
@@ -9976,7 +9999,7 @@
     },
     {
       "id": "u-22e2",
-      "name": "Not Square",
+      "name": "Not Square Image Of Or Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋢ · Not Square.",
@@ -10006,7 +10029,7 @@
     },
     {
       "id": "u-22e3",
-      "name": "Not Square",
+      "name": "Not Square Original Of Or Equal To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋣ · Not Square.",
@@ -10205,7 +10228,7 @@
     },
     {
       "id": "u-227e",
-      "name": "Precedes but",
+      "name": "Precedes Or Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "≾ · Precedes but.",
@@ -10233,7 +10256,7 @@
     },
     {
       "id": "u-22e8",
-      "name": "Precedes But",
+      "name": "Precedes But Not Equivalent To",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋨ · Precedes But.",
@@ -10317,7 +10340,7 @@
     },
     {
       "id": "u-22cd",
-      "name": "Reversed tilde",
+      "name": "Reversed Tilde Equals",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋍ · Reversed tilde.",
@@ -10738,7 +10761,7 @@
     },
     {
       "id": "u-22d8",
-      "name": "Very much",
+      "name": "Very Much Less-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋘ · Very much.",
@@ -10768,7 +10791,7 @@
     },
     {
       "id": "u-22d9",
-      "name": "Very much",
+      "name": "Very Much Greater-Than",
       "category": "Relations",
       "type": "symbol",
       "summary": "⋙ · Very much.",
@@ -10853,7 +10876,7 @@
     },
     {
       "id": "u-223c",
-      "name": "Approximatel",
+      "name": "Tilde Operator",
       "category": "Operators",
       "type": "symbol",
       "summary": "∼ · Approximatel.",
@@ -10880,7 +10903,7 @@
     },
     {
       "id": "u-2245",
-      "name": "Approximatel",
+      "name": "Approximately Equal To",
       "category": "Operators",
       "type": "symbol",
       "summary": "≅ · Approximatel.",
@@ -10992,7 +11015,7 @@
     },
     {
       "id": "u-2298",
-      "name": "Circled",
+      "name": "Circled Division Slash",
       "category": "Operators",
       "type": "symbol",
       "summary": "⊘ · Circled.",
@@ -11020,7 +11043,7 @@
     },
     {
       "id": "u-229b",
-      "name": "Circled",
+      "name": "Circled Asterisk Operator",
       "category": "Operators",
       "type": "symbol",
       "summary": "⊛ · Circled.",
@@ -11290,7 +11313,7 @@
     },
     {
       "id": "u-00b0",
-      "name": "Degrees",
+      "name": "Degree Sign",
       "category": "Operators",
       "type": "symbol",
       "summary": "° · Degrees.",
@@ -11320,7 +11343,7 @@
     },
     {
       "id": "u-2103",
-      "name": "Degrees",
+      "name": "Degree Celsius",
       "category": "Operators",
       "type": "symbol",
       "summary": "℃ · Degrees.",
@@ -11349,7 +11372,7 @@
     },
     {
       "id": "u-2109",
-      "name": "Degrees",
+      "name": "Degree Fahrenheit",
       "category": "Operators",
       "type": "symbol",
       "summary": "℉ · Degrees.",
@@ -11455,7 +11478,10 @@
         "\\div",
         "פעולה",
         "אופרטור",
-        "חילוק"
+        "חילוק",
+        "division",
+        "divide",
+        "לחלק"
       ],
       "note": "UnicodeMath / Math AutoCorrect; case-sensitive. Copying this example inserts plain Unicode text, not a built-up Word equation. Source: afsdfsffsfafas.pdf, p. 1, Basic Math."
     },
@@ -11739,7 +11765,7 @@
     },
     {
       "id": "u-003e",
-      "name": "Greater than",
+      "name": "Greater-Than Sign",
       "category": "Operators",
       "type": "symbol",
       "summary": "> · Greater than.",
@@ -11767,7 +11793,7 @@
     },
     {
       "id": "u-2265",
-      "name": "Greater than",
+      "name": "Greater-Than Or Equal To",
       "category": "Operators",
       "type": "symbol",
       "summary": "≥ · Greater than.",
@@ -12132,7 +12158,13 @@
         "פעולה",
         "אופרטור",
         "מינוס",
-        "חיסור"
+        "חיסור",
+        "subtraction",
+        "subtract",
+        "minus sign",
+        "difference",
+        "לחסר",
+        "הפרש"
       ],
       "note": "UnicodeMath / Math AutoCorrect; case-sensitive. Copying this example inserts plain Unicode text, not a built-up Word equation. Source: afsdfsffsfafas.pdf, p. 1, Basic Math."
     },
@@ -12198,7 +12230,7 @@
     },
     {
       "id": "u-00d7",
-      "name": "Multiplicatio",
+      "name": "Multiplication Sign",
       "category": "Operators",
       "type": "symbol",
       "summary": "× · Multiplicatio.",
@@ -12219,7 +12251,12 @@
         "×",
         "\\times",
         "פעולה",
-        "אופרטור"
+        "אופרטור",
+        "multiplication",
+        "multiply",
+        "times",
+        "כפל",
+        "לכפול"
       ],
       "note": "UnicodeMath / Math AutoCorrect; case-sensitive. Copying this example inserts plain Unicode text, not a built-up Word equation. Source: afsdfsffsfafas.pdf, p. 1, Basic Math."
     },
@@ -12282,7 +12319,7 @@
     },
     {
       "id": "u-2a05",
-      "name": "N-Ary Square",
+      "name": "N-Ary Square Intersection Operator",
       "category": "Operators",
       "type": "symbol",
       "summary": "⨅ · N-Ary Square.",
@@ -12310,7 +12347,7 @@
     },
     {
       "id": "u-2a06",
-      "name": "N-Ary Square",
+      "name": "N-Ary Square Union Operator",
       "category": "Operators",
       "type": "symbol",
       "summary": "⨆ · N-Ary Square.",
@@ -12476,7 +12513,11 @@
         "פעולה",
         "אופרטור",
         "פלוס",
-        "חיבור"
+        "חיבור",
+        "addition",
+        "add",
+        "sum",
+        "להוסיף"
       ],
       "note": "UnicodeMath / Math AutoCorrect; case-sensitive. Copying this example inserts plain Unicode text, not a built-up Word equation. Source: afsdfsffsfafas.pdf, p. 1, Basic Math."
     },
@@ -12727,7 +12768,7 @@
     },
     {
       "id": "u-229f",
-      "name": "Squared",
+      "name": "Squared Minus",
       "category": "Operators",
       "type": "symbol",
       "summary": "⊟ · Squared.",
@@ -12756,7 +12797,7 @@
     },
     {
       "id": "u-22a0",
-      "name": "Squared",
+      "name": "Squared Times",
       "category": "Operators",
       "type": "symbol",
       "summary": "⊠ · Squared.",
@@ -12866,7 +12907,7 @@
     },
     {
       "id": "u-2204",
-      "name": "There does",
+      "name": "There Does Not Exist",
       "category": "Operators",
       "type": "symbol",
       "summary": "∄ · There does.",
@@ -13320,7 +13361,7 @@
     },
     {
       "id": "u-22be",
-      "name": "Right Angle",
+      "name": "Right Angle With Arc",
       "category": "Geometry",
       "type": "symbol",
       "summary": "⊾ · Right Angle.",
@@ -13661,6 +13702,40 @@
         "יישור",
         "ריווח",
         "שורה"
+      ]
+    },
+    {
+      "id": "arrow-atlas",
+      "type": "guide",
+      "name": "Arrow collection",
+      "category": "Arrows",
+      "summary": "One table of arrow shapes, names and Word typing shortcuts.",
+      "description": "Browse directions and variants. Select the symbol or its shortcut to copy it.",
+      "sections": [],
+      "examples": [],
+      "keywords": [
+        "arrow",
+        "arrows",
+        "right arrow",
+        "left arrow",
+        "up arrow",
+        "down arrow",
+        "arrow right",
+        "arrow left",
+        "arrow up",
+        "arrow down",
+        "bidirectional arrow",
+        "diagonal arrow",
+        "חץ",
+        "חצים",
+        "חץ ימינה",
+        "חץ ימין",
+        "חץ שמאלה",
+        "חץ שמאל",
+        "חץ למעלה",
+        "חץ למטה",
+        "חץ אלכסוני",
+        "חץ דו כיווני"
       ]
     }
   ]

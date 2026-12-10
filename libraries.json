@@ -123,8 +123,8 @@
         "Spacing & Layout",
         "Other Symbols"
       ],
-      "searchPlaceholder": "Search חץ ימינה, right arrow, נגזרת, derivative...",
-      "searchHint": "Search in English or Hebrew; copy the shortcut or the symbol.",
+      "searchPlaceholder": "Search power, arrow, נגזרת, חץ, or jhxur...",
+      "searchHint": "Search English or Hebrew, even if you typed Hebrew with an English keyboard. Copy a symbol or its Word shortcut.",
       "emptyMessage": "No Word math entries are available yet."
     }
   ]

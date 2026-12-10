@@ -384,6 +384,33 @@ body {direction:ltr}
 @media(max-width:700px){.topbar-utilities{flex-wrap:wrap}.library-switch{order:0}}
 @media(max-width:480px){.library-switch select{min-width:105px}}
 
+/* Math in Word: large previews and a compact arrow reference. */
+.math-cmd-item .cmd-symbol{max-width:70%;white-space:normal;line-height:1.35}
+.math-cmd-item .cmd-item-text{flex:0 1 120px;text-align:right}
+.math-list-glyph{font:600 24px/1.1 Cambria Math,STIX Two Math,serif;vertical-align:middle}
+.math-list-dash{color:var(--muted);padding:0 3px}
+.math-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 10px;min-width:0}
+.math-heading .math-preview{font:500 clamp(42px,5vw,74px)/1.15 Cambria Math,STIX Two Math,serif;max-width:100%;overflow-x:auto;white-space:nowrap;padding:5px 0}
+.math-heading .math-preview math{font-size:.8em}
+.math-heading .math-separator{font-size:28px;color:var(--muted)}
+.math-detail .math-heading h2{font:700 clamp(23px,2.3vw,34px)/1.2 system-ui,sans-serif;letter-spacing:-.03em;text-align:left;overflow-wrap:anywhere}
+.arrow-section{margin-top:20px}
+.arrow-section summary{margin:0 0 8px;font-size:16px;font-weight:700;cursor:pointer;color:var(--ink)}
+.arrow-section summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.arrow-section small{font-size:11px;color:var(--muted);margin-left:5px}
+.arrow-table-wrap{overflow-x:auto;border:1px solid var(--stroke);border-radius:7px}
+.arrow-table{width:100%;border-collapse:collapse;text-align:left;min-width:400px}
+.arrow-table th{background:var(--surface-alt);color:var(--muted);font-size:11px;letter-spacing:.03em;padding:10px 12px}
+.arrow-table th:first-child{width:60%}
+.arrow-table td{border-top:1px solid var(--stroke);padding:7px 12px;font-size:13px;vertical-align:middle}
+.arrow-table td:first-child{display:flex;align-items:center;gap:12px}
+.arrow-table td:last-child{white-space:nowrap}
+.arrow-table td code{font:13px ui-monospace,Consolas,monospace;white-space:normal;overflow-wrap:anywhere}
+.arrow-table td .btn{margin-left:10px}
+.arrow-glyph{display:inline-flex;align-items:center;justify-content:center;flex:0 0 50px;border:1px solid var(--stroke);border-radius:5px;background:var(--surface-alt);color:var(--ink);font:32px/1.2 Cambria Math,STIX Two Math,serif;cursor:pointer;min-height:42px}
+.arrow-glyph:hover,.arrow-glyph:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+@media(max-width:700px){.math-cmd-item .cmd-symbol{max-width:72%}.math-cmd-item .cmd-item-text{flex-basis:100px}.math-heading{gap:7px}.math-heading .math-preview{font-size:clamp(36px,10vw,58px)}}
+
 /* Highlight the letters that explain a command name or option name. */
 .mnemonic-letter{font-weight:850;text-decoration:underline;text-decoration-thickness:1.6px;text-underline-offset:2px;color:var(--accent)}
 .nameinfo-popover .mnemonic-letter,.flaginfo-popover .mnemonic-letter{font-weight:850}

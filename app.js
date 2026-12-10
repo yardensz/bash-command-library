@@ -48,10 +48,14 @@
     [0x05e1,'x'],[0x05d1,'c'],[0x05d4,'v'],[0x05e0,'b'],[0x05de,'n'],[0x05e6,'m'],
     [0x05ea,','],[0x05e5,'.'],[0x05e3,';']
   ]);
+  const reverseLayout=Object.fromEntries(Object.entries(layout).map(([code,key])=>[key,String.fromCodePoint(Number(code))]));
+  reverseLayout.w="'";reverseLayout.q='/';
+  const isMath=()=>state.libraryId==='math-in-word';
   const allEntries=()=>[...(state.data?.commands||[]),...(state.data?.topics||[])];
   function alternateQuery(q){
-    if(!/[\u0590-\u05FF]/.test(q))return q;
-    return Array.from(q).map(ch=>layout[ch.codePointAt(0)]||(ch==="'"?'w':ch==='/'?'q':ch)).join('');
+    if(/[\u0590-\u05FF]/.test(q))return Array.from(q).map(ch=>layout[ch.codePointAt(0)]||(ch==="'"?'w':ch==='/'?'q':ch)).join('');
+    if(!/[a-z]/i.test(q)||q.startsWith('\\'))return q;
+    return Array.from(q).map(ch=>reverseLayout[ch.toLowerCase()]||ch).join('');
   }
 
   function searchFields(c){
@@ -83,12 +87,15 @@
   function corpus(c){return clean(searchFields(c).map(f=>f.text).join(' '));}
   function activeQueries(){
     const q=clean(state.query);
-    return q && /[\u0590-\u05FF]/.test(q)?[q,clean(alternateQuery(q))]:[q];
+    if(!q)return [q];
+    const compact=/^(?:[a-z]\s+){2,}[a-z]$/.test(q)?q.replace(/\s+/g,''):q;
+    return [...new Set([q,compact,clean(alternateQuery(compact))])];
   }
   function score(c,queries){
     if(!queries.some(Boolean))return 10;
     const name=clean(c.name),id=clean(c.id);
     return Math.min(...queries.filter(Boolean).map(q=>
+      isMath()&&(c.preferredSearches||[]).some(term=>clean(term)===q)?-1:
       name===q||id===q?0:name.startsWith(q)?1:
       (c.keywords||[]).some(k=>clean(k)===q)?2:id.startsWith(q)?3:
       name.includes(q)?4:5
@@ -131,15 +138,68 @@
       '<mark class="search-match">'+esc(original.slice(at,at+term.length))+'</mark>'+
       esc(original.slice(at+term.length,hi))+(hi<original.length?'…':'');
   }
+  // These fixed MathML previews are visual aids; the copy buttons still use Word's input syntax.
+  const MATH_PREVIEWS={
+    fraction:'<math><mfrac><mi>a</mi><mrow><mi>b</mi><mo>+</mo><mi>c</mi></mrow></mfrac></math>',
+    superscript:'<math><msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></math>',
+    subscript:'<math><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math>',
+    'square-root-expression':'<math><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt></math>',
+    'nth-root-expression':'<math><mroot><mi>x</mi><mi>n</mi></mroot></math>',
+    'ordinary-derivative':'<math><mfrac><mrow><mi>d</mi><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></math>',
+    'partial-derivative':'<math><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac></math>',
+    'matrix-2x2':'<math><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></math>',
+    'parenthesized-matrix':'<math><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>)</mo></math>',
+    'sum-with-limits':'<math><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>N</mi></munderover><msup><mi>x</mi><mi>n</mi></msup></math>',
+    'integral-with-limits':'<math><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi></math>',
+    'limit-expression':'<math><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>',
+    'time-derivative-dots':'<math><mover><mi>x</mi><mo>¨</mo></mover></math>',
+    'vector-accent':'<math><mover><mi>x</mi><mo>→</mo></mover></math>',
+    'hat-accent':'<math><mover><mi>x</mi><mo>^</mo></mover></math>'
+  };
+  const mathPreview=c=>MATH_PREVIEWS[c.id]||`<span>${esc(c.examples?.[0]?.command||c.name)}</span>`;
+  function arrowGroup(c){
+    const name=clean(c.keywords?.[1]||c.name).replace(/-/g,' ');
+    if(/north|south|diagonal/.test(name))return 'Diagonal';
+    if(/left.*right|right.*left|up.*down|down.*up|bidirectional/.test(name))return 'Two-way';
+    const direction=name.match(/\b(rightwards|leftwards|upwards|downwards|right|left|up|down)\b/);
+    return direction?({rightwards:'Right',leftwards:'Left',upwards:'Up',downwards:'Down',right:'Right',left:'Left',up:'Up',down:'Down'}[direction[0]]):'Other';
+  }
+  function arrowSelection(){
+    const q=activeQueries().join(' '),right=/\bright\b|ימין|ימינה/.test(q),left=/\bleft\b|שמאל|שמאלה/.test(q),up=/\bup\b|מעלה|למעלה/.test(q),down=/\bdown\b|מטה|למטה/.test(q);
+    if((right&&left)||(up&&down))return 'Two-way';
+    if((right||left)&&(up||down))return 'Diagonal';
+    return right?'Right':left?'Left':up?'Up':down?'Down':null;
+  }
+  function arrowAtlasHTML(){
+    const all=(state.data?.commands||[]).filter(c=>c.category==='Arrows'),target=arrowSelection();
+    const groups=['Right','Left','Up','Down','Diagonal','Two-way','Other'].filter(g=>!target||g===target);
+    const primary={Right:'u-2192',Left:'u-2190',Up:'u-2191',Down:'u-2193',Diagonal:'u-2197','Two-way':'u-2194'};
+    return `<p class="guide-intro">Browse arrow variants in one place. Copy the character or the UnicodeMath shortcut. Type a shortcut inside a Word equation and press Space.</p>`+
+      groups.map(g=>{const items=all.filter(c=>arrowGroup(c)===g).sort((a,b)=>(a.id===primary[g]?-1:b.id===primary[g]?1:a.name.localeCompare(b.name)));if(!items.length)return '';
+        return `<details class="arrow-section" ${target||g==='Right'?'open':''}><summary>${g} arrows <small>${items.length}</small></summary><div class="arrow-table-wrap"><table class="arrow-table"><thead><tr><th scope="col">Arrow and name</th><th scope="col">Type in Word</th></tr></thead><tbody>${items.map(c=>
+          `<tr><td><button class="arrow-glyph" type="button" data-copy="${esc(c.examples?.[0]?.command||'')}" aria-label="Copy ${esc(c.name)} symbol">${esc(c.examples?.[0]?.command||'')}</button><span>${esc(c.name)}</span></td><td><code>${esc(c.syntax)}</code><button class="btn tiny" type="button" data-copy="${esc(c.syntax)}" aria-label="Copy ${esc(c.name)} shortcut">Copy</button></td></tr>`).join('')}</tbody></table></div></details>`;
+      }).join('');
+  }
   function render(){
-    renderCategories();const arr=filtered();
+    renderCategories();let arr=filtered();
+    if(isMath()){
+      const arrows=arr.filter(c=>c.category==='Arrows'&&c.type!=='guide');
+      const atlas=allEntries().find(c=>c.id==='arrow-atlas');
+      if(arrows.length>1&&atlas){
+        const linked=location.hash==='#cmd='+encodeURIComponent(state.selected||'')?arrows.find(c=>c.id===state.selected):null;
+        arr=[atlas,...(linked?[linked]:[]),...arr.filter(c=>c.category!=='Arrows'&&c.id!=='arrow-atlas')].filter(Boolean);
+        if(!linked&&(!state.selected||arrows.some(c=>c.id===state.selected)))state.selected=atlas?.id||null;
+      }
+    }
     $('resultsCount').textContent=arr.length+' results';
     if(arr.length&&!arr.some(c=>c.id===state.selected))state.selected=arr[0].id;
     $('commandList').innerHTML=arr.length?arr.map(c=>{
       const match=reason(c),name=match?.label==='Name'?highlight(c.name,match.needle):esc(c.name);
       const context=state.query&&match&&match.label!=='Name'
         ?`<span class="match-line"><span class="match-source">${esc(match.label)}:</span> ${highlight(match.text,match.needle,true)}</span>`:'';
-      return `<button type="button" class="cmd-item ${c.type==='guide'?'guide-item':''} ${state.selected===c.id?'active':''}" data-command="${esc(c.id)}" aria-current="${state.selected===c.id?'true':'false'}"><span class="cmd-symbol" title="${esc(c.name)}">${name}</span><span class="cmd-item-text"><span class="cmd-description">${esc(c.summary)}</span>${context}</span>${c.type==='guide'?'<span class="cmd-kind">Guide</span>':''}<span class="cmd-arrow">›</span></button>`;
+      const label=isMath()&&c.id==='arrow-atlas'?`<span class="math-list-glyph">↔</span><span class="math-list-dash"> - </span>${name}`:isMath()&&c.type!=='guide'?`<span class="math-list-glyph">${esc(c.examples?.[0]?.command||'')}</span><span class="math-list-dash"> - </span>${name}`:name;
+      const summary=isMath()&&c.type!=='guide'?c.syntax:c.summary;
+      return `<button type="button" class="cmd-item ${c.type==='guide'?'guide-item':''} ${isMath()?'math-cmd-item':''} ${state.selected===c.id?'active':''}" data-command="${esc(c.id)}" aria-current="${state.selected===c.id?'true':'false'}"><span class="cmd-symbol" title="${esc(c.name)}">${label}</span><span class="cmd-item-text"><span class="cmd-description">${esc(summary)}</span>${context}</span>${c.type==='guide'?'<span class="cmd-kind">Guide</span>':''}<span class="cmd-arrow">›</span></button>`;
     }).join(''):(allEntries().length?'<div class="empty"><strong>No results found</strong>Try a different name or topic.</div>':'');
     $('commandList').querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.command)));
     renderDetails(arr.find(c=>c.id===state.selected)||arr[0]);
@@ -224,14 +284,18 @@
     if(!c){$('mainContent').innerHTML='<div class="empty"><strong>'+esc((state.data?.commands?.length||0)+(state.data?.topics?.length||0)?'No entry selected':state.library.emptyMessage||'No entries are available yet.')+'</strong></div>';return;}
     const examples=(c.examples||[]).map(exampleHTML).join('');
     const practices=(c.practice||[]).length?`<section class="guide-section"><h3>Best practices</h3><ul class="practice-list">${c.practice.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></section>`:'';
-    if(c.type==='guide'){
+    if(isMath()&&c.id==='arrow-atlas'){
+      $('mainContent').innerHTML=`<article class="detail guide-detail arrow-atlas"><div class="detail-header"><div><div class="eyebrow">Arrows${state.historical?' · historical version':''}</div><h2>↔ - Arrow collection</h2><p class="detail-description">${esc(c.summary)}</p></div>${infoControls(c)}</div>${arrowAtlasHTML()}</article>`;
+    }else if(c.type==='guide'){
       const sections=(c.sections||[]).map(s=>`<section class="guide-section"><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>${(s.items||[]).length?`<div class="guide-table">${s.items.map(x=>`<div class="guide-row"><code>${esc(x.term)}</code><span>${esc(x.definition)}</span></div>`).join('')}</div>`:''}</section>`).join('');
       const links=(c.links||[]).filter(l=>/^https:\/\/[^\s]+$/i.test(l.url)).map(l=>`<a class="resource-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.title)}</strong><small>${esc(l.note||'Open external resource')}</small></a>`).join('');
       $('mainContent').innerHTML=`<article class="detail guide-detail"><div class="detail-header"><div><div class="eyebrow">${esc(c.category||'Guide')}${state.historical?' · historical version':''}</div><h2>${esc(c.name)}</h2><p class="detail-description">${esc(c.summary)}</p><span class="tag">Reference guide · not a command</span></div>${infoControls(c)}</div><p class="guide-intro">${esc(c.description)}</p>${sections}${practices}<h3>Examples</h3>${examples}${links?`<section class="guide-section"><h3>Further resources</h3><div class="guide-resources">${links}</div></section>`:''}</article>`;
     }else{
       const options=(c.options||[]).map(optionHTML).join('');
       const output=c.output?`<section class="output-section"><h3>Output &amp; behavior</h3><div class="behavior-grid">${Object.entries({stdout:c.output.stdout,stderr:c.output.stderr,'Exit status':c.output.exitStatus,'Side effects':c.output.sideEffects}).filter(([,v])=>v).map(([k,v])=>`<div><strong>${esc(k)}</strong><span>${esc(v)}</span></div>`).join('')}</div></section>`:'';
-      $('mainContent').innerHTML=`<article class="detail"><div class="detail-header"><div><div class="eyebrow">${esc(c.category)}${state.historical?' · historical version':''}</div><h2 dir="ltr">${esc(c.name)}</h2><p class="detail-description">${esc(c.summary)}</p><span class="tag">${c.type==='keyword'?'Language keyword / syntax':c.type==='builtin'?'Shell builtin':c.type==='function'?'Function':c.type==='operator'?'Operator':c.type==='type'?'Type':'Reference entry'}</span></div>${infoControls(c)}</div><h3>Syntax</h3><div class="codebar"><code>${colorCode(c.syntax,true)}</code><button class="copy-code" type="button" data-copy="${esc(c.syntax)}">Copy</button></div>${syntaxLegend}<h3>Options and parameters</h3><div class="option-grid">${options||'<p>No additional options are listed for this command.</p>'}</div>${output}<section class="command-explanation"><h3>Overview</h3><p>${esc(c.description)}</p></section>${practices}<h3>Examples</h3>${examples}${c.note?`<div class="note"><strong>Good to know:</strong> ${esc(c.note)}</div>`:''}</article>`;
+      const title=isMath()?`<div class="math-heading" dir="ltr"><div class="math-preview" aria-label="Visual example: ${esc(c.examples?.[0]?.command||c.name)}">${mathPreview(c)}</div><span class="math-separator" aria-hidden="true">-</span><h2>${esc(c.name)}</h2></div>`:`<h2 dir="ltr">${esc(c.name)}</h2>`;
+      const optionsSection=isMath()?(options?`<h3>Options and parameters</h3><div class="option-grid">${options}</div>`:''):`<h3>Options and parameters</h3><div class="option-grid">${options||'<p>No additional options are listed for this command.</p>'}</div>`;
+      $('mainContent').innerHTML=`<article class="detail ${isMath()?'math-detail':''}"><div class="detail-header"><div><div class="eyebrow">${esc(c.category)}${state.historical?' · historical version':''}</div>${title}<p class="detail-description">${esc(c.summary)}</p><span class="tag">${isMath()?'Word equation reference':c.type==='keyword'?'Language keyword / syntax':c.type==='builtin'?'Shell builtin':c.type==='function'?'Function':c.type==='operator'?'Operator':c.type==='type'?'Type':'Reference entry'}</span></div>${infoControls(c)}</div><h3>${isMath()?'Type in Word':'Syntax'}</h3><div class="codebar"><code>${colorCode(c.syntax,true)}</code><button class="copy-code" type="button" data-copy="${esc(c.syntax)}">${isMath()?'Copy shortcut':'Copy'}</button></div>${isMath()?'':syntaxLegend}${optionsSection}${output}<section class="command-explanation"><h3>Overview</h3><p>${esc(c.description)}</p></section>${practices}<h3>${isMath()?'Copy character or text':'Examples'}</h3>${examples}${c.note?`<div class="note"><strong>Good to know:</strong> ${esc(c.note)}</div>`:''}</article>`;
     }
     $('mainContent').querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy)));
     $('shareBtn').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('library',state.libraryId);url.hash='cmd='+encodeURIComponent(c.id);copy(url.href);});
