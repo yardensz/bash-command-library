@@ -98,6 +98,34 @@
       "searchPlaceholder": "Search make, -f, clean, .PHONY, $@, -j, ar...",
       "searchHint": "Search Makefile rules, automatic variables, recipes, tool flags and examples.",
       "emptyMessage": "No GNU Make entries are available yet."
+    },
+    {
+      "id": "math-in-word",
+      "name": "math in word",
+      "description": "Word equation syntax, symbols, and searchable Hebrew and English aliases",
+      "data": "libraries/math-in-word.json",
+      "versions": "libraries/math-in-word-versions.json",
+      "entryLabel": "symbols & patterns",
+      "guideLabel": "guides",
+      "categories": [
+        "All",
+        "Getting Started",
+        "Arrows",
+        "Greek & Letters",
+        "Calculus",
+        "Fractions & Roots",
+        "Matrices & Cases",
+        "Accents & Scripts",
+        "Sets & Logic",
+        "Relations",
+        "Operators",
+        "Geometry",
+        "Spacing & Layout",
+        "Other Symbols"
+      ],
+      "searchPlaceholder": "Search חץ ימינה, right arrow, נגזרת, derivative...",
+      "searchHint": "Search in English or Hebrew; copy the shortcut or the symbol.",
+      "emptyMessage": "No Word math entries are available yet."
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "latestVersion": "1.0.0",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-10",
+      "title": "Math in Word: symbols and structures",
+      "summary": "Word UnicodeMath symbols and common equation patterns with Hebrew and English search aliases.",
+      "commandCount": 440,
+      "topicCount": 2,
+      "snapshot": "libraries/history/math-in-word/1.0.0.json"
+    }
+  ]
+}
